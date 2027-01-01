@@ -11,7 +11,9 @@
 - [x] Documented all 12 tools in `docs/fixes/<tool>.md` + `docs/fixes/README.md`.
 - [x] Renamed `AI_DM_Plant_Platform.*` → `DM_Plant_Design_Platform.*` (HTML, page CSS, fix report), removed the fake AI Design Assistant sidebar and all AI wording across UI & exports.
 - [x] Replaced old Atomep `assets/icons/icon-192.png`, `assets/icons/icon-512.png`, and `favicon.ico` with MEPTech-branded icons generated from `assets/img/meptech-logo.png`, replaced remaining `Atomep Enteam` mentions in `scripts/*.js` with `MEPTech Consultants`.
-- [x] Integrated `meptech-plumbing-estimator.html` (AMC SOR 2023-24, Ch. 23 & 24, 135 items) with `css/pages/meptech-plumbing-estimator.css`, extended `ExportUtils.exportExcel()` for live Excel formulas, wired into `index.html` (now 13 tools), added `tests/plumbing_estimator.test.js`, documented in `docs/fixes/meptech-plumbing-estimator.md`, and bumped `sw.js` to `meptech-tools-v1.3`.
+- [x] Integrated `meptech-plumbing-estimator.html` (AMC SOR 2023-24, Ch. 23 & 24, 135 items) with `css/pages/meptech-plumbing-estimator.css`, extended `ExportUtils.exportExcel()` for live Excel formulas, wired into `index.html` (now 13 tools), added `tests/plumbing_estimator.test.js`, documented in `docs/fixes/meptech-plumbing-estimator.md`.
+- [x] Added full `ExportUtils` export suite (`PDF`, 3-sheet live-formula `Excel`, `Word`, `Chart PNG`, `Print`) to `heat_pump_sizing_tool.html`, fixed dark Chart.js colors & white canvas fill, added zero-division guards & `@media print`, added `tests/heat_pump_sizing_tool.test.js`.
+- [x] Added unified `PDF`, `Excel (.xlsx)` (with live formulas), and `Word (.doc)` exports to `RO_Plant_Sizing_Calculator.html`, `NBC2026_Water_Demand_Calculator_v2.html`, and `Storm_Sump_Design_Tool.html` (plus cleaned 2 leftover `AI-powered` strings in Storm Sump) — **13/13 calculators** now have full PDF/Excel/Word coverage! Added `tests/remaining_exports.test.js` and bumped `sw.js` to `meptech-tools-v1.6`.
 - [x] Verified 100% 1:1 asset match on disk.
 
 ## Next Backlog

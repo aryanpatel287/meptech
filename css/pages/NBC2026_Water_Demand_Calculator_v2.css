@@ -367,3 +367,9 @@
 .p-nbc2026_water_demand_calculator_v2_html-s8 { font-weight:600; background:var(--color-ash-mist, #f3f6fa); }
 .p-nbc2026_water_demand_calculator_v2_html-s9 { font-size:13px; padding-left:20px; line-height:2; color:var(--color-graphite, #52627a); }
 .p-nbc2026_water_demand_calculator_v2_html-s10 { margin-top:4px; }
+
+@media print {
+  .p-nbc2026_water_demand_calculator_v2_html-s1,
+  .p-nbc2026_water_demand_calculator_v2_html-s3,
+  .mep-nav, .mep-back, .tab-bar { display: none !important; }
+}

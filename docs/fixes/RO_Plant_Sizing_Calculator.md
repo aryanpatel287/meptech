@@ -1,16 +1,17 @@
 # Export Fixes — RO Plant Sizing Calculator (`RO_Plant_Sizing_Calculator.html`)
 
-**Status:** Fixed & Verified | **Date:** 2027-01-01 | **Exports:** Print / Save PDF
+**Status:** Fixed & Verified | **Date:** 2027-01-01 | **Exports:** PDF (.pdf), Excel (.xlsx), Word (.doc), Print / Save PDF
 
 ## Issues Found (Pre-Fix)
 
 | # | Severity | Export | Line(s) | Root Cause |
 |---|---|---|---|---|
-| 1 | **Low** | Print | `—` | Print-only tool had no MEPTech brand footer/watermark when saved to PDF via browser print. |
+| 1 | **High** | PDF / Excel / Word | Page | Tool only had Print/Save PDF and lacked local `exceljs.min.js` / `jspdf.umd.min.js` / `jspdf.plugin.autotable.min.js`. |
+| 2 | **Low** | Copy | HTML / JS | Minor typos: leading dot in `<h3>.Dialysis Water` and `Dialysis Ultrapore` in Standards table. |
 
 ## Fixes Applied & Production Rationale
 
-Verified print-only status (no JS file-export functions). Added `.mep-print-watermark` fixed print footer with MEPTech logo thumbnail and MEPTech CSS tokens.
+Added local offline vendor libraries, `.dl-bar` export toolbar (`PDF`, `Excel`, `Word`, `Print / Save PDF`), `@media print` cleanup, structured `window._roExports` cache across all 11 views (Hospital Overview/Dialysis/CSSD/Lab/Kitchen, Residential, Commercial, Hotel, Dormitory, Comparison, Standards), auto-run fallback in `roGetActiveSpec()`, and unified `ExportUtils` delegation (`downloadROPDF`, `downloadROExcel`, `downloadROWord`). Fixed both minor typos. Kept `.mep-print-watermark` fixed print footer.
 
 - **Logo / Watermark:** Embedded offline via `assets/js/meptech_logo_data.js` (`800x142` PNG, zero CORS on `file:///`).
   - PDF: white-plate header thumbnail + centered 8% opacity `GState` watermark on every page.

@@ -491,3 +491,36 @@ footer {
 .p-ro_plant_sizing_calculator_html-s5 { color: var(--color-steel, #6c7d96); margin-bottom: 1rem; font-size: 0.9rem; }
 .p-ro_plant_sizing_calculator_html-s6 { color: var(--color-steel, #6c7d96); margin-bottom: 1rem; font-size: 0.9rem; }
 .p-ro_plant_sizing_calculator_html-s7 { color: var(--color-steel, #6c7d96); margin-bottom: 1rem; font-size: 0.9rem; }
+
+/* Export Toolbar */
+.dl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.dl-btn {
+  font-family: var(--font-sans, 'Inter', 'Segoe UI', system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 7px 13px;
+  cursor: pointer;
+  background: #ffffff;
+  color: var(--ink, #12294a);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dl-btn:hover { background: var(--canvas-soft, #f3f6fa); }
+.dl-pdf:hover   { color: #b91c1c; border-color: #dc2626; }
+.dl-xlsx:hover  { color: #15803d; border-color: #16a34a; }
+.dl-doc:hover   { color: var(--brand-blue, #29599f); border-color: var(--brand-blue, #29599f); }
+.dl-print:hover { color: var(--ink, #12294a); border-color: var(--ink, #12294a); }
+.dl-hint { font-size: 12px; color: var(--muted, #6c7d96); margin-left: 4px; }
+
+@media print {
+  .dl-bar, .mep-nav, .mep-back, #tabs, .dept-tabs, .print-btn { display: none !important; }
+}

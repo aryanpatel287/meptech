@@ -1,16 +1,17 @@
 # Export Fixes — Water Demand Calculator v2 (`NBC2026_Water_Demand_Calculator_v2.html`)
 
-**Status:** Fixed & Verified | **Date:** 2027-01-01 | **Exports:** CSV (Residential + Commercial), Print
+**Status:** Fixed & Verified | **Date:** 2027-01-01 | **Exports:** PDF (.pdf), Excel (.xlsx), Word (.doc), CSV (Residential + Commercial), Print
 
 ## Issues Found (Pre-Fix)
 
 | # | Severity | Export | Line(s) | Root Cause |
 |---|---|---|---|---|
-| 1 | **Medium** | CSV | `L880, L954` | Stripped `.` via `replace(/[^0-9]/g, '')`, missing `\uFEFF` UTF-8 BOM, no RFC 4180 quoting or OWASP formula-injection guard, synchronous `URL.revokeObjectURL`. |
+| 1 | **High** | PDF / Excel / Word | Page | Only provided CSV and Print; lacked local `exceljs.min.js` / `jspdf.umd.min.js` / `jspdf.plugin.autotable.min.js`. |
+| 2 | **Medium** | CSV / Storage | `L880, L954` | Stripped `.` via `replace(/[^0-9]/g, '')`, scraped DOM text for exports (showing `—` for Storage if tab wasn't opened), missing BOM/RFC 4180/OWASP guard. |
 
 ## Fixes Applied & Production Rationale
 
-Routed both `exportCSV()` and `exportCommCSV()` through `ExportUtils.exportCSV()` (preserves decimals, adds UTF-8 BOM, RFC 4180 quoting, OWASP formula guard, MEPTech header/footer metadata, 1000ms delayed `revokeObjectURL`).
+Added local vendor libraries, structured `window._wdMain`/`window._wdComm` state, direct `wdComputeStorage()` calculation, decimal-safe `switchTab('storage')`, `@media print` cleanup, and **PDF, Excel (2 sheets with live formulas), and Word** buttons on both the Calculator and Commercial Demand tabs via `ExportUtils`. Kept both `ExportUtils.exportCSV()` buttons intact.
 
 - **Logo / Watermark:** Embedded offline via `assets/js/meptech_logo_data.js` (`800x142` PNG, zero CORS on `file:///`).
   - PDF: white-plate header thumbnail + centered 8% opacity `GState` watermark on every page.

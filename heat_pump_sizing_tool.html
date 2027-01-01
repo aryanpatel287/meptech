@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="css/pages/heat_pump_sizing_tool.css">
 
 <script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
 <!-- PWA & Offline Support -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#29599f">
@@ -76,8 +79,15 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 <header class="top">
   <div>
-    <h1>⚡ Heat Pump Sizing & kW Calculator</h1>
-    <div class="sub">Engineering-grade thermal & electrical sizing · ASHRAE/ISHRAE method · 7 building types</div>
+    <h1>Heat Pump Sizing &amp; kW Calculator</h1>
+    <div class="sub">Engineering-grade thermal &amp; electrical sizing · ASHRAE/ISHRAE method · 7 building types</div>
+  </div>
+  <div class="dl-bar">
+    <button type="button" class="dl-btn dl-pdf" onclick="downloadPDF()">PDF (.pdf)</button>
+    <button type="button" class="dl-btn dl-xlsx" onclick="downloadExcel()">Excel (.xlsx)</button>
+    <button type="button" class="dl-btn dl-doc" onclick="downloadWord()">Word (.doc)</button>
+    <button type="button" class="dl-btn dl-png" onclick="downloadChartPNG()">Chart PNG</button>
+    <button type="button" class="dl-btn dl-print" onclick="window.print()">Print</button>
   </div>
 </header>
 
@@ -351,7 +361,7 @@ function calculate(){
   const floors=Math.max(1,num('floors'));
   const height=d.height;
   const occ_density=num('occ_density');
-  const people=area/occ_density;
+  const people=occ_density>0?area/occ_density:0;
   const vent_lps=num('vent_lps');
   const internal_wm2=num('internal_wm2');
   const glazing_ratio=num('glazing_ratio');
@@ -395,12 +405,12 @@ function calculate(){
 
   /* DHW peak */
   const V_dhw_day=people*dhw_lpd;                     // L/day
-  const m_dot_dhw=V_dhw_day/(dhw_rec_h*3600);         // kg/s
+  const m_dot_dhw=dhw_rec_h>0?V_dhw_day/(dhw_rec_h*3600):0; // kg/s
   const Q_dhw=m_dot_dhw*C_WATER*(t_hot-t_cold);       // kW
 
   const Q_heat_total=Q_trans_h+Q_vent_h+Q_inf_h-Q_gain_h+Q_dhw;
   const Q_heat_safe=Q_heat_total*safety;
-  const elec_h=Q_heat_safe/COP_h;
+  const elec_h=COP_h>0?Q_heat_safe/COP_h:0;
 
   /* ============ COOLING ============ */
   const dT_cool=t_out_s-t_in_cool;
@@ -426,7 +436,7 @@ function calculate(){
   const Q_cool_lat=Q_vent_c_lat+Q_people_l;
   const Q_cool_total=Q_cool_sens+Q_cool_lat;
   const Q_cool_safe=Q_cool_total*safety;
-  const elec_c=Q_cool_safe/COP_c;
+  const elec_c=COP_c>0?Q_cool_safe/COP_c:0;
 
   /* selection */
   const thermal_peak=Math.max(Q_heat_safe,Q_cool_safe);
@@ -434,7 +444,7 @@ function calculate(){
   const governing_mode = Q_heat_safe>=Q_cool_safe ? 'Heating' : 'Cooling';
 
   /* SHF */
-  const SHF=Q_cool_sens/Q_cool_total;
+  const SHF=Q_cool_total>0?Q_cool_sens/Q_cool_total:0;
 
   return {
     meta:{k,ck,area,floors,height,people,footprint,side,perimeter,wall_area,glass_area,roof_area,floor_area,volume,UA,
@@ -478,7 +488,7 @@ function render(){
   h+=row('Solar gain (glass)', 0, r.cool.solar_glass);
   h+=row('People (sensible)', 0, r.cool.Q_people_s);
   h+=row('People (latent)', 0, r.cool.Q_people_l);
-  h+=row('Internal gains', -r.heat.Q_internal, r.meta.UA?r.heat.Q_internal:0);
+  h+=row('Internal gains', -r.heat.Q_internal, r.heat.Q_internal);
   h+=row('DHW peak', r.heat.Q_dhw, 0);
   h+=`<tr class="subtotal"><td>Net Subtotal</td><td class="num">${fmt(r.heat.Q_heat_total,1)}</td><td class="num">${fmt(r.cool.Q_cool_total,1)}</td></tr>`;
   h+=`<tr class="subtotal"><td>× Safety ${r.sel.safety}</td><td class="num">${fmt(r.heat.Q_heat_safe,1)}</td><td class="num">${fmt(r.cool.Q_cool_safe,1)}</td></tr>`;
@@ -576,20 +586,189 @@ function renderChart(r){
     labels:['Transmission','Ventilation','Infiltration','Solar','People','Internal','DHW'],
     datasets:[
       {label:'Heating (kW)',data:[r.heat.Q_trans_h,r.heat.Q_vent_h,r.heat.Q_inf_h,0,0,-r.heat.Q_internal,r.heat.Q_dhw],
-        backgroundColor:'#ffb454',borderColor:'#ffb454'},
+        backgroundColor:'#ff7a00',borderColor:'#e66e00',borderWidth:1},
       {label:'Cooling (kW)',data:[r.cool.Q_trans_c,r.cool.Q_vent_c_sens+r.cool.Q_vent_c_lat,0,r.cool.solar_glass,
         r.cool.Q_people_s+r.cool.Q_people_l,r.heat.Q_internal,0],
-        backgroundColor:'#4aa3ff',borderColor:'#4aa3ff'}
+        backgroundColor:'#29599f',borderColor:'#1f467f',borderWidth:1}
     ]
   };
   if(typeof Chart==='undefined') return;
   if(chart) chart.destroy();
-  chart=new Chart(ctx,{type:'bar',data:data,
+  const whiteBgPlugin={
+    id:'mepWhiteBg',
+    beforeDraw:(c)=>{
+      const g=c.ctx;
+      g.save();
+      g.fillStyle='#ffffff';
+      g.fillRect(0,0,c.width,c.height);
+      g.restore();
+    }
+  };
+  chart=new Chart(ctx,{type:'bar',data:data,plugins:[whiteBgPlugin],
     options:{responsive:true,maintainAspectRatio:false,
-      plugins:{title:{display:true,text:'Load Component Breakdown (kW)',color:'#93a4c4',font:{size:13}},
-        legend:{labels:{color:'#93a4c4'}}},
-      scales:{x:{stacked:false,ticks:{color:'#93a4c4'},grid:{color:'#2a3a57'}},
-              y:{ticks:{color:'#93a4c4'},grid:{color:'#2a3a57'},title:{display:true,text:'kW',color:'#93a4c4'}}}}});
+      plugins:{title:{display:true,text:'Load Component Breakdown (kW)',color:'#12294a',font:{size:13,weight:'bold'}},
+        legend:{labels:{color:'#52627a'}}},
+      scales:{x:{stacked:false,ticks:{color:'#52627a'},grid:{color:'#dde4ee'}},
+              y:{ticks:{color:'#52627a'},grid:{color:'#dde4ee'},title:{display:true,text:'kW',color:'#52627a'}}}}});
+}
+
+/* ============================================================
+   EXPORTS (Unified ExportUtils)
+   ============================================================ */
+function hpFilename(){
+  const pname=(document.getElementById('pname').value||'Heat_Pump_Project').trim();
+  const btype=document.getElementById('btype').value;
+  return (pname+'_'+btype+'_HeatPump').replace(/[^\w-]+/g,'_').replace(/_+/g,'_');
+}
+
+function hpBuildSpec(){
+  const r=calculate();
+  const m=r.meta;
+  const btype=document.getElementById('btype').value;
+  const pname=(document.getElementById('pname').value||'My Project').trim();
+  const cl=document.getElementById('climate').value;
+  const loadRows=[
+    ['Transmission (envelope)',fmt(r.heat.Q_trans_h,1),fmt(r.cool.Q_trans_c,1),'UA x dT'],
+    ['Ventilation (sensible)',fmt(r.heat.Q_vent_h,1),fmt(r.cool.Q_vent_c_sens,1),'Vdot x rho x cp x dT'],
+    ['Ventilation (latent)','-',fmt(r.cool.Q_vent_c_lat,1),'Enthalpy method'],
+    ['Infiltration',fmt(r.heat.Q_inf_h,1),'-','ACH x volume'],
+    ['Solar gain (glass)','-',fmt(r.cool.solar_glass,1),'200 W/m2 effective'],
+    ['People (sensible)','-',fmt(r.cool.Q_people_s,1),'ASHRAE occupancy'],
+    ['People (latent)','-',fmt(r.cool.Q_people_l,1),'ASHRAE occupancy'],
+    ['Internal gains',fmt(-r.heat.Q_internal,1),fmt(r.heat.Q_internal,1),'Heating credit / cooling gain'],
+    ['DHW peak',fmt(r.heat.Q_dhw,1),'-',fmt(m.V_dhw_day,0)+' L/day over '+num('dhw_rec_h')+' h'],
+    ['Net Subtotal',fmt(r.heat.Q_heat_total,1),fmt(r.cool.Q_cool_total,1),'Sum of components'],
+    ['Sized (x Safety '+r.sel.safety+')',fmt(r.heat.Q_heat_safe,1),fmt(r.cool.Q_cool_safe,1),'With oversizing margin']
+  ];
+  const inputRows=[
+    ['Project Name',pname,'-'],
+    ['Building Type',btype,'-'],
+    ['Climate Zone',cl,'-'],
+    ['Conditioned Area',fmt(m.area,0),'m2'],
+    ['Floors (above grade)',String(m.floors),'nos'],
+    ['Floor-to-Floor Height',fmt(m.height,1),'m'],
+    ['Conditioned Volume',fmt(m.volume,0),'m3'],
+    ['Occupancy Density',fmt(num('occ_density'),1),'m2/person'],
+    ['Estimated Occupancy',String(Math.round(m.people)),'persons'],
+    ['Envelope UA',fmt(m.UA,0),'W/K'],
+    ['Winter / Summer Outdoor Design',m.t_out_w+' / '+m.t_out_s,'deg C'],
+    ['Summer Outdoor RH',fmt(m.rh_out*100,0),'%'],
+    ['DHW Demand / Recovery',fmt(num('dhw_lpd'),0)+' L/p/day | '+num('dhw_rec_h')+' h','-'],
+    ['DHW Hot / Cold Mains Temp',num('dhw_t_hot')+' / '+num('dhw_t_cold'),'deg C'],
+    ['COP (Heat) / EER (Cool)',fmt(r.sel.COP_h,2)+' / '+fmt(r.sel.COP_c,2),'-'],
+    ['Safety / Oversizing Factor',fmt(r.sel.safety,2),'x']
+  ];
+  const eqRows=[
+    ['Governing Mode',r.sel.governing_mode,'-'],
+    ['Thermal Capacity Required',fmt(r.sel.thermal_peak,1),'kW'],
+    ['Refrigeration Equivalent',fmt(r.sel.thermal_peak/3.517,1),'TR'],
+    ['Electrical Input (Peak)',fmt(r.sel.elec_peak,1),'kW'],
+    ['Heating Thermal (Sized)',fmt(r.heat.Q_heat_safe,1),'kW'],
+    ['Heating Electrical Input',fmt(r.heat.elec_h,1),'kW'],
+    ['Cooling Thermal (Sized)',fmt(r.cool.Q_cool_safe,1),'kW'],
+    ['Cooling Electrical Input',fmt(r.cool.elec_c,1),'kW'],
+    ['Sensible Heat Factor (Cooling)',fmt(r.cool.SHF,2),'-'],
+    ['DHW Daily Volume',fmt(m.V_dhw_day,0),'L/day'],
+    ['DHW Peak Load',fmt(r.heat.Q_dhw,1),'kW']
+  ];
+  const traceNote=[
+    'Geometry: Footprint = '+fmt(m.footprint,0)+' m2 | Perimeter = '+fmt(m.perimeter,1)+' m | Net Wall = '+fmt(m.wall_area,0)+' m2 | Glazing = '+fmt(m.glass_area,0)+' m2 | Roof = '+fmt(m.roof_area,0)+' m2 | Floor = '+fmt(m.floor_area,0)+' m2.',
+    'Airflows: Vent = '+fmt(m.Vdot_vent,2)+' m3/s | Infiltration = '+fmt(m.Vdot_inf,2)+' m3/s | Winter dT = '+fmt(m.dT_heat,0)+' K | Summer dT = '+fmt(m.dT_cool,0)+' K.',
+    'Enthalpy: h_out = '+fmt(m.h_out,1)+' kJ/kg | h_in = '+fmt(m.h_in,1)+' kJ/kg | Cooling Sensible = '+fmt(r.cool.Q_cool_sens,1)+' kW | Latent = '+fmt(r.cool.Q_cool_lat,1)+' kW.'
+  ].join('\n');
+
+  return{
+    title:'Heat Pump Sizing Report',
+    subtitle:btype+' | '+cl+' | ASHRAE/ISHRAE Method',
+    metaLines:[
+      'Project: '+pname+'  |  Area: '+fmt(m.area,0)+' m2  |  Floors: '+m.floors+'  |  People: '+Math.round(m.people),
+      'Winter Design: '+m.t_out_w+' deg C  |  Summer Design: '+m.t_out_s+' deg C, '+fmt(m.rh_out*100,0)+'% RH  |  UA: '+fmt(m.UA,0)+' W/K'
+    ],
+    kpis:[
+      {label:'Recommended Thermal',value:fmt(r.sel.thermal_peak,0)+' kW ('+fmt(r.sel.thermal_peak/3.517,1)+' TR)'},
+      {label:'Governing Mode',value:r.sel.governing_mode},
+      {label:'Heating (Sized)',value:fmt(r.heat.Q_heat_safe,0)+' kW'},
+      {label:'Cooling (Sized)',value:fmt(r.cool.Q_cool_safe,0)+' kW'},
+      {label:'Peak Electrical',value:fmt(r.sel.elec_peak,0)+' kW'}
+    ],
+    sections:[
+      {heading:'1. Project, Envelope & Design Inputs',head:[['Parameter','Value','Unit']],body:inputRows,columnStyles:{0:{cellWidth:72},1:{cellWidth:76},2:{cellWidth:34}}},
+      {heading:'2. Load Breakdown (Heating vs Cooling)',head:[['Component','Heating (kW)','Cooling (kW)','Basis']],body:loadRows,foot:[['GOVERNING PEAK',fmt(r.sel.thermal_peak,0)+' kW',r.sel.governing_mode+'-governed',fmt(r.sel.elec_peak,0)+' kW elec']],columnStyles:{1:{halign:'right'},2:{halign:'right'}}},
+      {heading:'3. Equipment Selection & Performance',head:[['Parameter','Value','Unit']],body:eqRows,columnStyles:{1:{halign:'right'}}},
+      {heading:'4. Calculation Trace (Key Formulas)',note:traceNote}
+    ],
+    extraPages:[{canvasId:'chart',heading:'Load Component Breakdown (kW)',skipIfMissing:true}],
+    disclaimer:'Early-stage thermal and electrical sizing based on ASHRAE/ISHRAE design methods. Final equipment selection must be validated with detailed load simulation software (HAP/Carrier, Trace 700) and applicable local codes.'
+  };
+}
+
+function downloadPDF(){
+  return ExportUtils.exportPDF(Object.assign({filename:hpFilename()+'.pdf'},hpBuildSpec()));
+}
+
+function downloadWord(){
+  return ExportUtils.exportWord(Object.assign({filename:hpFilename()+'.doc',format:'doc'},hpBuildSpec()));
+}
+
+function downloadChartPNG(){
+  return ExportUtils.exportPNG({
+    canvasId:'chart',
+    filename:hpFilename()+'_Chart.png',
+    watermark:'corner',
+    missingMessage:'Load breakdown chart is not rendered yet.'
+  });
+}
+
+function downloadExcel(){
+  const r=calculate();
+  const m=r.meta;
+  const spec=hpBuildSpec();
+  const numCell=(v,fmtStr)=>({value:Number.isFinite(v)?Math.round(v*100)/100:0,numFmt:fmtStr||'#,##0.0',align:'right'});
+
+  const summaryRows=[
+    ['Parameter','Value','Unit'],
+    ...spec.sections[0].body,
+    [],
+    ['EQUIPMENT SELECTION & PERFORMANCE'],
+    ['Parameter','Value','Unit'],
+    ...spec.sections[2].body
+  ];
+
+  // ExportUtils places rows[0] on Excel row 5; data rows start on row 6
+  const loadSheetRows=[
+    ['Component','Heating (kW)','Cooling (kW)','Basis / Note'],
+    ['Transmission (envelope)',numCell(r.heat.Q_trans_h),numCell(r.cool.Q_trans_c),'UA x dT'],
+    ['Ventilation (sensible)',numCell(r.heat.Q_vent_h),numCell(r.cool.Q_vent_c_sens),'Vdot x rho x cp x dT'],
+    ['Ventilation (latent)',numCell(0),numCell(r.cool.Q_vent_c_lat),'Enthalpy method'],
+    ['Infiltration',numCell(r.heat.Q_inf_h),numCell(0),'ACH x volume'],
+    ['Solar gain (glass)',numCell(0),numCell(r.cool.solar_glass),'200 W/m2 effective'],
+    ['People (sensible)',numCell(0),numCell(r.cool.Q_people_s),'ASHRAE occupancy'],
+    ['People (latent)',numCell(0),numCell(r.cool.Q_people_l),'ASHRAE occupancy'],
+    ['Internal gains',numCell(-r.heat.Q_internal),numCell(r.heat.Q_internal),'Heating credit / cooling gain'],
+    ['DHW peak',numCell(r.heat.Q_dhw),numCell(0),fmt(m.V_dhw_day,0)+' L/day over '+num('dhw_rec_h')+' h'],
+    [{value:'Net Subtotal',bold:true},{formula:'SUM(B6:B14)',result:Math.round(r.heat.Q_heat_total*10)/10,numFmt:'#,##0.0',align:'right',bold:true},{formula:'SUM(C6:C14)',result:Math.round(r.cool.Q_cool_total*10)/10,numFmt:'#,##0.0',align:'right',bold:true},'Sum of components'],
+    ['Safety / Oversizing Factor',numCell(r.sel.safety,'0.00'),numCell(r.sel.safety,'0.00'),'Applied to net subtotal'],
+    [{value:'Sized Load (kW thermal)',bold:true},{formula:'ROUND(B15*B16,1)',result:Math.round(r.heat.Q_heat_safe*10)/10,numFmt:'#,##0.0',align:'right',bold:true},{formula:'ROUND(C15*C16,1)',result:Math.round(r.cool.Q_cool_safe*10)/10,numFmt:'#,##0.0',align:'right',bold:true},'Thermal capacity'],
+    ['Rated COP / EER',numCell(r.sel.COP_h,'0.00'),numCell(r.sel.COP_c,'0.00'),'Heating COP / Cooling EER'],
+    ['Electrical Input (kW)',{formula:'IF(B18>0,ROUND(B17/B18,1),0)',result:Math.round(r.heat.elec_h*10)/10,numFmt:'#,##0.0',align:'right'},{formula:'IF(C18>0,ROUND(C17/C18,1),0)',result:Math.round(r.cool.elec_c*10)/10,numFmt:'#,##0.0',align:'right'},'Compressor input estimate'],
+    [{value:'Governing Thermal Peak (kW)',bold:true,fillArgb:'FF12294A',fontColorArgb:'FFFFFFFF'},{formula:'MAX(B17,C17)',result:Math.round(r.sel.thermal_peak*10)/10,numFmt:'#,##0.0',align:'right',bold:true,fillArgb:'FF12294A',fontColorArgb:'FFFF9F43'},{value:r.sel.governing_mode+'-governed',bold:true,fillArgb:'FF12294A',fontColorArgb:'FFFFFFFF'},{value:'Recommended thermal',fillArgb:'FF12294A',fontColorArgb:'FFFFFFFF'}],
+    ['Governing Capacity (TR)',{formula:'ROUND(B20/3.517,1)',result:Math.round((r.sel.thermal_peak/3.517)*10)/10,numFmt:'#,##0.0',align:'right'},'','1 TR = 3.517 kW'],
+    ['Peak Electrical Input (kW)',{formula:'MAX(B19,C19)',result:Math.round(r.sel.elec_peak*10)/10,numFmt:'#,##0.0',align:'right'},'','Governing power draw']
+  ];
+
+  const traceText=(document.getElementById('trace').innerHTML||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').split('\n').map(s=>s.trim()).filter(Boolean);
+  const traceRows=[['Calculation Step'],...traceText.map(line=>[line])];
+
+  return ExportUtils.exportExcel({
+    filename:hpFilename()+'.xlsx',
+    title:spec.title,
+    subtitle:spec.subtitle,
+    sheets:[
+      {name:'Summary',title:'Heat Pump Sizing — Summary',headerRows:[0,19],colWidths:[34,36,16],rows:summaryRows},
+      {name:'Load Breakdown',title:'Load Breakdown (Heating vs Cooling)',headerRows:[0],colWidths:[30,18,18,34],skipDefaultStripe:false,rows:loadSheetRows},
+      {name:'Calculation Trace',title:'Calculation Trace (Formulas)',headerRows:[0],colWidths:[110],wrapCols:[0],rows:traceRows}
+    ]
+  });
 }
 
 /* ============================================================

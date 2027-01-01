@@ -10,7 +10,7 @@
 - **Brand Assets:** `assets/img/meptech-logo.png` (800×142 PNG, displayed logo-only in navbar) and generated `assets/js/meptech_logo_data.js` (`window.MEPTECH_LOGO` Base64 module for offline export watermarking).
 - **Local Offline Vendor Libs (`assets/vendor/`):** `exceljs.min.js` (4.4.0, MIT — replaces SheetJS CE for embedded logo `.xlsx`), `jspdf.umd.min.js`, `jspdf.plugin.autotable.min.js`, `html-docx.js`, `FileSaver.min.js`, `chart.umd.min.js`, `three.min.js`, `html2canvas.min.js`.
 - **Unified Export Module (`assets/js/export_utils.js`):** Single parameterized function per format (`exportPDF`, `exportWord`, `exportExcel`, `exportCSV`, `exportJSON`, `exportPNG`, `copyReport`) with MEPTech logo watermarks/thumbnails, ASCII PDF sanitization, OWASP CSV formula-injection guard, RFC 4180 quoting, UTF-8 BOM, delayed `URL.revokeObjectURL`, and `file:///` clipboard fallback.
-- **PWA Support:** `manifest.webmanifest`, `sw.js` (`meptech-tools-v1.2`), `favicon.ico`, `assets/icons/`.
+- **PWA Support:** `manifest.webmanifest`, `sw.js` (`meptech-tools-v1.6`), `favicon.ico`, `assets/icons/`.
 - **Unit Tests (`tests/`):** `pipe_sizing_engine.test.js` (10/10) and `export_utils.test.js` (8/8).
 
 ## Active File Inventory (14 HTML Entry Points — Case-Sensitive for Netlify)

@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/utilities.css">
 <link rel="stylesheet" href="css/pages/NBC2026_Water_Demand_Calculator_v2.css">
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
 
 <!-- PWA & Offline Support -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -261,7 +264,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
   <div class="p-nbc2026_water_demand_calculator_v2_html-s1">
     <button class="btn btn-success" onclick="recalc()">🔄 Calculate</button>
-    <button class="btn btn-primary" onclick="exportCSV()">⬇ Download CSV</button>
+    <button class="btn btn-primary" onclick="exportPDF('main')">PDF (.pdf)</button>
+    <button class="btn btn-primary" onclick="exportExcel('main')">Excel (.xlsx)</button>
+    <button class="btn btn-outline" onclick="exportWord('main')">Word (.doc)</button>
+    <button class="btn btn-outline" onclick="exportCSV()">⬇ Download CSV</button>
     <button class="btn btn-outline" onclick="window.print()">🖨 Print / Save PDF</button>
     <button class="btn btn-outline" onclick="resetForm()">↺ Reset</button>
   </div>
@@ -386,7 +392,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
     <div class="p-nbc2026_water_demand_calculator_v2_html-s3">
       <button class="btn btn-success" onclick="calcCommercial()">🔄 Calculate</button>
-      <button class="btn btn-primary" onclick="exportCommCSV()">⬇ Download CSV</button>
+      <button class="btn btn-primary" onclick="exportPDF('commercial')">PDF (.pdf)</button>
+      <button class="btn btn-primary" onclick="exportExcel('commercial')">Excel (.xlsx)</button>
+      <button class="btn btn-outline" onclick="exportWord('commercial')">Word (.doc)</button>
+      <button class="btn btn-outline" onclick="exportCommCSV()">⬇ Download CSV</button>
       <button class="btn btn-outline" onclick="window.print()">🖨 Print / Save PDF</button>
     </div>
   </div><!-- /commercial tab -->
@@ -647,10 +656,10 @@ function switchTab(tabId, evt) {
   if (tabId === 'storage') {
     let total = 0;
     const td = document.getElementById('totalDemand');
-    if (td) total = parseFloat(td.textContent.replace(/[^0-9]/g,'')) || 0;
+    if (td) total = parseFloat(td.textContent.replace(/[^0-9.]/g,'')) || 0;
     if (!total) {
       const cd = document.getElementById('commTotalDemand');
-      if (cd) total = parseFloat(cd.textContent.replace(/[^0-9]/g,'')) || 0;
+      if (cd) total = parseFloat(cd.textContent.replace(/[^0-9.]/g,'')) || 0;
     }
     if (total > 0) document.getElementById('storageDailyDemand').value = total;
     calcStorage();
@@ -773,6 +782,18 @@ function recalc() {
   document.getElementById('eqLYear').textContent = formatNum(grandTotal*365) + ' L/year';
   document.getElementById('eqMLD').textContent = (grandTotal/1000000).toFixed(4) + ' MLD';
 
+  window._wdMain = {
+    mode: 'main',
+    bt, label: data.label, category: data.category, unit: data.unit,
+    totalPop, domestic, flush, additional, grandTotal,
+    combined: !!data.combined,
+    domRate: data.combined ? +(data.total * 0.667).toFixed(3) : data.domestic,
+    flushRate: data.combined ? +(data.total - data.total * 0.667).toFixed(3) : data.flush,
+    totalRate: data.total,
+    reductionFactor: 1.0,
+    efficient: false
+  };
+
   if (data.breakdown && breakdownData[data.breakdown]) {
     document.getElementById('breakdownCard').style.display = 'block';
     const isEfficient = data.breakdown === 'res_efficient';
@@ -864,6 +885,18 @@ function calcCommercial() {
   document.getElementById('commSumAnnual').textContent = formatNum(grandTotal*365) + ' L/year';
   document.getElementById('commSumReduction').textContent = efficient ? 'Yes (-25%, -' + formatNum(originalTotal*0.25) + ' L/day)' : 'No';
 
+  window._wdComm = {
+    mode: 'commercial',
+    bt, label: data.label, category: 'Commercial', unit: data.unit,
+    totalPop, domestic, flush, additional: addl, grandTotal,
+    combined: !!data.combined,
+    domRate: data.combined ? +(data.total * 0.667).toFixed(3) : data.domestic,
+    flushRate: data.combined ? +(data.total - data.total * 0.667).toFixed(3) : data.flush,
+    totalRate: data.total,
+    reductionFactor,
+    efficient
+  };
+
   // Sync to storage
   if (document.getElementById('tab-storage').classList.contains('active')) {
     document.getElementById('storageDailyDemand').value = grandTotal;
@@ -940,6 +973,129 @@ function calcStorage() {
   document.getElementById('sTotal').textContent = formatNum(total);
   document.getElementById('sTotalkL').textContent = (total/1000).toFixed(2);
   document.getElementById('sTotalpct').textContent = demand > 0 ? ((total/demand)*100).toFixed(0) + '%' : '—';
+}
+
+// ============ UNIFIED EXPORTS (PDF / Excel / Word) ============
+function wdComputeStorage(demand) {
+  let oht = 0, ugt = 0, ohtFrac = 0.5, ugtFrac = 0, sysLabel = 'OHT Only';
+  if (currentStorage === 'ugt_oht_gravity') {
+    ugtFrac = 1.5; ohtFrac = 0.5; sysLabel = 'UGT + OHT (Gravity)';
+  } else if (currentStorage === 'hydro_pneumatic') {
+    ugtFrac = 2.0; ohtFrac = 0; sysLabel = 'Hydro-Pneumatic';
+  }
+  oht = demand * ohtFrac;
+  ugt = demand * ugtFrac;
+  return { oht, ugt, total: oht + ugt, ohtFrac, ugtFrac, sysLabel };
+}
+
+function wdBuildSpec(mode) {
+  const isComm = mode === 'commercial';
+  if (isComm && !window._wdComm) calcCommercial();
+  if (!isComm && !window._wdMain) recalc();
+  const d = isComm ? window._wdComm : window._wdMain;
+  if (!d) { alert(isComm ? 'Please select a commercial building type first.' : 'Please select a building type first.'); return null; }
+  const st = wdComputeStorage(d.grandTotal);
+  const slug = (isComm ? 'NBC2026_Commercial_' : 'NBC2026_Water_Demand_') + d.label.replace(/[^\w-]+/g, '_');
+  const rows = [
+    ['Building Type', d.label, ''],
+    ['Category', d.category, ''],
+    ['Population / Occupants', String(d.totalPop), d.unit],
+    ['Domestic Rate', d.combined ? 'N/A (66.7% split)' : String(d.domRate), 'L/' + d.unit + '/day'],
+    ['Flushing Rate', d.combined ? 'N/A (33.3% split)' : String(d.flushRate), 'L/' + d.unit + '/day'],
+    ['Total Per-Capita Rate', String(d.totalRate), 'L/' + d.unit + '/day'],
+    ['3-Star Fixture Reduction', d.efficient ? 'Yes (-25%)' : 'No', ''],
+    ['Daily Domestic Demand', formatNum(d.domestic), 'L/day'],
+    ['Daily Flushing Demand', formatNum(d.flush), 'L/day'],
+    ['Additional Demand', formatNum(d.additional), 'L/day'],
+    ['TOTAL DAILY DEMAND', formatNum(d.grandTotal), 'L/day']
+  ];
+  const eqRows = [
+    ['Litres per day', formatNum(d.grandTotal), 'L/day'],
+    ['Kilolitres per day', (d.grandTotal / 1000).toFixed(2), 'kL/day'],
+    ['Cubic metres per day', (d.grandTotal / 1000).toFixed(2), 'm3/day'],
+    ['Million litres per day', (d.grandTotal / 1000000).toFixed(4), 'MLD'],
+    ['Annual Demand', formatNum(d.grandTotal * 365), 'L/year']
+  ];
+  const stRows = [
+    ['Storage System', st.sysLabel, '-'],
+    ['Overhead Tank (OHT)', formatNum(st.oht) + ' L', (st.oht / 1000).toFixed(2) + ' kL (' + Math.round(st.ohtFrac * 100) + '%)'],
+    ['Underground Tank (UGT)', formatNum(st.ugt) + ' L', (st.ugt / 1000).toFixed(2) + ' kL (' + Math.round(st.ugtFrac * 100) + '%)'],
+    ['Total Storage', formatNum(st.total) + ' L', (st.total / 1000).toFixed(2) + ' kL (' + Math.round((st.ohtFrac + st.ugtFrac) * 100) + '%)']
+  ];
+  return {
+    slug,
+    data: d,
+    storage: st,
+    title: isComm ? 'NBC 2026 Commercial Water Demand Report' : 'NBC 2026 Water Demand Report',
+    subtitle: 'Category: ' + d.category + ' | Building: ' + d.label,
+    kpis: [
+      { label: 'Total Daily Demand', value: formatNum(d.grandTotal) + ' L/day' },
+      { label: 'Domestic', value: formatNum(d.domestic) + ' L/day' },
+      { label: 'Flushing', value: formatNum(d.flush) + ' L/day' },
+      { label: 'Total Storage', value: (st.total / 1000).toFixed(2) + ' kL' }
+    ],
+    sections: [
+      { heading: '1. Demand Summary', head: [['Parameter', 'Value', 'Unit']], body: rows, columnStyles: { 1: { halign: 'right' } } },
+      { heading: '2. Equivalent Units', head: [['Unit', 'Value', 'Symbol']], body: eqRows, columnStyles: { 1: { halign: 'right' } } },
+      { heading: '3. Storage Tank Sizing (Clause 4.4.10)', head: [['Tank', 'Capacity', 'Notes']], body: stRows, columnStyles: { 1: { halign: 'right' } } }
+    ],
+    disclaimer: 'Preliminary design calculation per NBC/NBCS 2026 (Part E, Section 1). Verify against full code and local authority requirements before execution.'
+  };
+}
+
+function exportPDF(mode) {
+  const s = wdBuildSpec(mode);
+  if (!s) return false;
+  return ExportUtils.exportPDF(Object.assign({ filename: s.slug + '.pdf' }, s));
+}
+
+function exportWord(mode) {
+  const s = wdBuildSpec(mode);
+  if (!s) return false;
+  return ExportUtils.exportWord(Object.assign({ filename: s.slug + '.doc', format: 'doc' }, s));
+}
+
+function exportExcel(mode) {
+  const s = wdBuildSpec(mode);
+  if (!s) return false;
+  const d = s.data;
+  const st = s.storage;
+  const nCell = (v, fmtStr) => ({ value: Number.isFinite(v) ? v : 0, numFmt: fmtStr || '#,##0', align: 'right' });
+  const demandRows = [
+    ['Parameter', 'Value', 'Unit'],
+    ['Building Type', d.label, ''],
+    ['Category', d.category, ''],
+    ['Population / Occupants', nCell(d.totalPop), d.unit],
+    ['3-Star Fixture Reduction Factor', nCell(d.reductionFactor, '0.00'), 'x'],
+    ['Domestic Rate', nCell(d.domRate, '#,##0.00'), 'L/' + d.unit + '/day'],
+    ['Flushing Rate', nCell(d.flushRate, '#,##0.00'), 'L/' + d.unit + '/day'],
+    ['Daily Domestic Demand', { formula: 'ROUND(B8*B10*B9,0)', result: Math.round(d.domestic), numFmt: '#,##0', align: 'right' }, 'L/day'],
+    ['Daily Flushing Demand', { formula: 'ROUND(B8*B11*B9,0)', result: Math.round(d.flush), numFmt: '#,##0', align: 'right' }, 'L/day'],
+    ['Additional Demand', nCell(d.additional), 'L/day'],
+    [{ value: 'TOTAL DAILY DEMAND', bold: true, fillArgb: 'FF12294A', fontColorArgb: 'FFFFFFFF' }, { formula: 'B12+B13+B14', result: Math.round(d.grandTotal), numFmt: '#,##0', align: 'right', bold: true, fillArgb: 'FF12294A', fontColorArgb: 'FFFF9F43' }, { value: 'L/day', fillArgb: 'FF12294A', fontColorArgb: 'FFFFFFFF' }],
+    ['Total Daily Demand (kL)', { formula: 'ROUND(B15/1000,2)', result: +(d.grandTotal / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right' }, 'kL/day'],
+    ['Total Daily Demand (m3)', { formula: 'ROUND(B15/1000,2)', result: +(d.grandTotal / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right' }, 'm3/day'],
+    ['Total Daily Demand (MLD)', { formula: 'ROUND(B15/1000000,4)', result: +(d.grandTotal / 1000000).toFixed(4), numFmt: '0.0000', align: 'right' }, 'MLD'],
+    ['Annual Demand', { formula: 'B15*365', result: Math.round(d.grandTotal * 365), numFmt: '#,##0', align: 'right' }, 'L/year']
+  ];
+  const ohtPct = Math.round(st.ohtFrac * 100);
+  const ugtPct = Math.round(st.ugtFrac * 100);
+  const storageRows = [
+    ['Tank', 'Capacity (L)', 'Capacity (kL)', '% of Daily Demand'],
+    ['Daily Demand Basis', nCell(Math.round(d.grandTotal)), { formula: 'ROUND(B6/1000,2)', result: +(d.grandTotal / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right' }, '100%'],
+    ['Overhead Tank (OHT)', { formula: 'ROUND(B6*' + st.ohtFrac + ',0)', result: Math.round(st.oht), numFmt: '#,##0', align: 'right' }, { formula: 'ROUND(B7/1000,2)', result: +(st.oht / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right' }, ohtPct + '%'],
+    ['Underground Tank (UGT)', { formula: 'ROUND(B6*' + st.ugtFrac + ',0)', result: Math.round(st.ugt), numFmt: '#,##0', align: 'right' }, { formula: 'ROUND(B8/1000,2)', result: +(st.ugt / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right' }, ugtPct + '%'],
+    [{ value: 'Total Storage (' + st.sysLabel + ')', bold: true }, { formula: 'B7+B8', result: Math.round(st.total), numFmt: '#,##0', align: 'right', bold: true }, { formula: 'ROUND(B9/1000,2)', result: +(st.total / 1000).toFixed(2), numFmt: '#,##0.00', align: 'right', bold: true }, (ohtPct + ugtPct) + '%']
+  ];
+  return ExportUtils.exportExcel({
+    filename: s.slug + '.xlsx',
+    title: s.title,
+    subtitle: s.subtitle,
+    sheets: [
+      { name: 'Water Demand', title: s.title, headerRows: [0], colWidths: [34, 24, 18], rows: demandRows },
+      { name: 'Storage Sizing', title: 'Storage Tank Sizing (Clause 4.4.10)', headerRows: [0], colWidths: [34, 18, 18, 20], rows: storageRows }
+    ]
+  });
 }
 
 // ============ EXPORT CSV (main calc) ============

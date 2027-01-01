@@ -381,3 +381,7 @@ footer {
 .p-storm_sump_design_tool_html-s9 { font-weight: 600; color: var(--color-ink, #12294a); font-variant-numeric: tabular-nums; }
 .p-storm_sump_design_tool_html-s10 { color: var(--color-steel, #6c7d96); }
 .p-storm_sump_design_tool_html-s11 { font-weight: 600; color: var(--color-ink, #12294a); font-variant-numeric: tabular-nums; }
+
+@media print {
+  .toolbar, .mep-nav, .mep-back { display: none !important; }
+}

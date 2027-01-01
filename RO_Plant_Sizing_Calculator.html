@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/utilities.css">
 <link rel="stylesheet" href="css/pages/RO_Plant_Sizing_Calculator.css">
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
 
 <!-- PWA & Offline Support -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,6 +78,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     <span class="badge">WHO Guidelines</span>
     <span class="badge warn">Source: Borewell (High TDS)</span>
     <span class="badge success">Hospital-Optimized</span>
+  </div>
+  <div class="dl-bar">
+    <button type="button" class="dl-btn dl-pdf" onclick="downloadROPDF()">PDF (.pdf)</button>
+    <button type="button" class="dl-btn dl-xlsx" onclick="downloadROExcel()">Excel (.xlsx)</button>
+    <button type="button" class="dl-btn dl-doc" onclick="downloadROWord()">Word (.doc)</button>
+    <button type="button" class="dl-btn dl-print" onclick="window.print()">Print / Save PDF</button>
+    <span class="dl-hint">Exports currently active tab / module</span>
   </div>
 </header>
 
@@ -163,7 +173,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
     <!-- Dialysis panel -->
     <div class="dept-panel" id="dept-dialysis">
-      <h3>.Dialysis Water — AAMI / ISO 23500-3</h3>
+      <h3>Dialysis Water — AAMI / ISO 23500-3</h3>
       <div class="callout callout-danger">
         <strong>Critical-grade water.</strong> Dialysis water must meet AAMI/ISO 23500-3 standards. Bacterial contamination can cause pyrogenic reactions and patient mortality. This requires a multi-barrier treatment train with continuous disinfection capability.
       </div>
@@ -792,6 +802,41 @@ function calcHospital() {
   `;
   document.getElementById('hospital-results').innerHTML = html;
   document.getElementById('hospital-results').classList.remove('hidden');
+  roSave('hospital', {
+    title: 'Hospital RO Plant Sizing Report',
+    subtitle: `${beds} Beds | ${dialysisStations} Dialysis Stations | Borewell TDS ${tds} ppm`,
+    kpis: [
+      { label: 'Total Permeate', value: `${Math.round(criticalPermeate + generalPermeate).toLocaleString()} L/day` },
+      { label: 'Critical-Grade', value: `${Math.round(criticalPermeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(totalFeed).toLocaleString()} L/day` },
+      { label: 'HP Pump Power', value: `${pumpPower.toFixed(1)} kW` }
+    ],
+    specRows: [
+      ['Hospital beds', String(beds)],
+      ['Dialysis stations', `${dialysisStations} (${shifts} shifts)`],
+      ['Dialysis water demand', `${dialysisDemand.toLocaleString()} L/day`],
+      ['CSSD water demand', `${Math.round(cssdDemand).toLocaleString()} L/day`],
+      ['Lab (CLRW) demand', `${Math.round(labDemand).toLocaleString()} L/day`],
+      ['General + kitchen demand', `${Math.round(generalKitchenDemand).toLocaleString()} L/day`],
+      ['Critical system - 1st pass membranes', `${criticalMembranes} x ${criticalMembraneSize}" BWRO`],
+      ['Critical system - 2nd pass membranes', `${criticalMembranes2ndPass} x ${criticalMembraneSize}" BWRO`],
+      ['General system membranes', `${generalMembranes} x ${generalMembraneSize}" BWRO`],
+      ['Critical permeate TDS (2-pass)', `${Math.round(permeateTDS_2pass)} ppm`],
+      ['General permeate TDS (1-pass)', `${Math.round(generalPermeateTDS)} ppm`],
+      ['Feed TDS', `${tds} ppm`],
+      ['Design recovery', `${(RECOVERY_BWRO * 100).toFixed(0)} %`],
+      ['Reject / Brine', `${Math.round(totalReject).toLocaleString()} L/day`],
+      ['Peak flow rate', `${peakFlow.toFixed(1)} L/min`],
+      ['Safety factor applied', `${((SAFETY_FACTOR - 1) * 100).toFixed(0)} % margin`],
+      ['Temperature correction', tempCorrection(temp).toFixed(3)],
+      ['Estimated HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [
+      { name: 'Critical-Grade Treatment Train (2-Pass RO + EDI)', stages: criticalTrain },
+      { name: 'General Water Treatment Train (1-Pass RO + UV)', stages: generalTrain }
+    ],
+    note: 'Critical-grade loop must be closed-loop recirculating with continuous disinfection. Separate physically from general distribution.'
+  });
 }
 
 // ============================================================
@@ -874,6 +919,36 @@ function calcDialysis() {
   `;
   document.getElementById('dialysis-results').innerHTML = html;
   document.getElementById('dialysis-results').classList.remove('hidden');
+  roSave('dialysis', {
+    title: 'Hospital Dialysis RO Plant Sizing Report',
+    subtitle: `${stations} Stations | ${shifts} Shifts | AAMI/ISO 23500-3`,
+    kpis: [
+      { label: 'Dialysis Demand', value: `${demand.toLocaleString()} L/day` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(feed).toLocaleString()} L/day` },
+      { label: 'Permeate TDS', value: `${Math.round(permeateTDS)} ppm` }
+    ],
+    specRows: [
+      ['Dialysis stations', String(stations)],
+      ['Patients per station per shift', String(patients)],
+      ['Shifts per day', String(shifts)],
+      ['Session duration', `${hours} hours`],
+      ['Daily patients treated', String(stations * patients * shifts)],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['Reject water', `${Math.round(reject).toLocaleString()} L/day`],
+      ['Peak flow rate', `${peakFlow.toFixed(1)} L/min`],
+      ['1st pass membranes', `${membranes1} x 4" BWRO`],
+      ['2nd pass membranes', `${membranes2} x 4" BWRO`],
+      ['Feed TDS', `${tds} ppm`],
+      ['Permeate TDS (2-pass)', `${Math.round(permeateTDS)} ppm`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`],
+      ['Bacterial / Endotoxin limit', '< 100 CFU/mL | < 0.25 EU/mL']
+    ],
+    trains: [{ name: 'AAMI/ISO 23500 Dialysis Treatment Train', stages: train }],
+    note: 'Continuous recirculation loop with no dead legs > 6 pipe diameters; heat or chemical disinfection between shifts.'
+  });
 }
 
 // ============================================================
@@ -946,6 +1021,32 @@ function calcCSSD() {
   `;
   document.getElementById('cssd-results').innerHTML = html;
   document.getElementById('cssd-results').classList.remove('hidden');
+  roSave('cssd', {
+    title: 'Hospital CSSD RO Plant Sizing Report',
+    subtitle: `${sets} Instrument Sets/day | ${autoclaves} Autoclaves | ${washers} Washers`,
+    kpis: [
+      { label: 'CSSD Demand', value: `${demand.toLocaleString()} L/day` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(feed).toLocaleString()} L/day` },
+      { label: 'HP Pump Power', value: `${pumpPower.toFixed(1)} kW` }
+    ],
+    specRows: [
+      ['Instrument sets / day', String(sets)],
+      ['Autoclaves (4 cycles each)', String(autoclaves)],
+      ['Washer-disinfectors (4 cycles each)', String(washers)],
+      ['Sets rinse demand', `${setsDemand.toLocaleString()} L/day`],
+      ['Autoclave feed demand', `${autoclaveDemand.toLocaleString()} L/day`],
+      ['Washer demand', `${washerDemand.toLocaleString()} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['1st / 2nd pass membranes', `${membranes} / ${membranes2} x 4" BWRO`],
+      ['Permeate TDS (2-pass)', `${Math.round(permeateTDS)} ppm`],
+      ['Endotoxin / Bacterial limit', '< 0.25 EU/mL | < 10 CFU/mL']
+    ],
+    trains: [{ name: 'CSSD Treatment Train (2-Pass RO + EDI)', stages: train }],
+    note: 'Target < 0.1 ppm silica in sterilizer feed to prevent instrument staining and chamber scaling.'
+  });
 }
 
 // ============================================================
@@ -1016,6 +1117,30 @@ function calcLab() {
   `;
   document.getElementById('lab-results').innerHTML = html;
   document.getElementById('lab-results').classList.remove('hidden');
+  roSave('lab', {
+    title: 'Hospital Lab (CLRW) RO Plant Sizing Report',
+    subtitle: `${tests} Tests/day | ${analysers} Analysers | CLSI C3-A4`,
+    kpis: [
+      { label: 'Lab Demand', value: `${demand.toLocaleString()} L/day` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Resistivity Target', value: '>= 1 MOhm-cm' },
+      { label: 'HP Pump Power', value: `${pumpPower.toFixed(1)} kW` }
+    ],
+    specRows: [
+      ['Lab tests / day', String(tests)],
+      ['Analysers', String(analysers)],
+      ['Test water demand', `${testDemand.toLocaleString()} L/day`],
+      ['Analyser purge demand', `${analyserDemand.toLocaleString()} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['1st / 2nd pass membranes', `${membranes} / ${membranes2} x 4" BWRO`],
+      ['Permeate TDS (2-pass)', `${Math.round(permeateTDS)} ppm`],
+      ['Water grade / TOC', 'Type II / CLRW | < 500 ppb TOC']
+    ],
+    trains: [{ name: 'Lab CLRW Treatment Train', stages: train }],
+    note: 'Add a point-of-use Type I polisher (18.2 MOhm-cm) if trace-metal or molecular diagnostics are performed.'
+  });
 }
 
 // ============================================================
@@ -1086,6 +1211,31 @@ function calcKitchen() {
   `;
   document.getElementById('kitchen-results').innerHTML = html;
   document.getElementById('kitchen-results').classList.remove('hidden');
+  roSave('kitchen', {
+    title: 'Hospital Kitchen & Drinking RO Plant Sizing Report',
+    subtitle: `${meals} Meals/day | ${stations} Drinking Stations | IS 10500 + WHO`,
+    kpis: [
+      { label: 'Daily Demand', value: `${demand.toLocaleString()} L/day` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Peak Flow', value: `${peakFlow.toFixed(1)} L/min` },
+      { label: 'Permeate TDS', value: `${Math.round(permeateTDS)} ppm` }
+    ],
+    specRows: [
+      ['Meals served / day', String(meals)],
+      ['Drinking water stations', String(stations)],
+      ['Kitchen cooking demand', `${mealDemand.toLocaleString()} L/day`],
+      ['Drinking water demand', `${drinkingDemand.toLocaleString()} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['Reject water', `${Math.round(reject).toLocaleString()} L/day`],
+      ['Membranes', `${membranes} x 4" BWRO`],
+      ['Permeate TDS', `${Math.round(permeateTDS)} ppm`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [{ name: 'Kitchen & Drinking Treatment Train', stages: train }],
+    note: 'Distribute separately from critical-grade (dialysis/CSSD/lab) loops with point-of-use UV.'
+  });
 }
 
 // ============================================================
@@ -1155,6 +1305,33 @@ function calcResidential() {
   `;
   document.getElementById('residential-results').innerHTML = html;
   document.getElementById('residential-results').classList.remove('hidden');
+  roSave('residential', {
+    title: 'Residential RO Plant Sizing Report',
+    subtitle: `${units} Flats | ${population} Persons | Borewell TDS ${tds} ppm`,
+    kpis: [
+      { label: 'Population', value: `${population.toLocaleString()} persons` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(feed).toLocaleString()} L/day` },
+      { label: 'Storage Tank', value: `${Math.round(storageTank).toLocaleString()} L` }
+    ],
+    specRows: [
+      ['Number of flats', String(units)],
+      ['Persons per flat', String(ppf)],
+      ['Total population', String(population)],
+      ['Per-capita demand', `${lpcd} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['Reject water', `${Math.round(reject).toLocaleString()} L/day`],
+      ['Peak flow rate', `${peakFlow.toFixed(1)} L/min`],
+      ['Membranes', `${membranes} x ${membraneSize}" BWRO`],
+      ['Feed / Permeate TDS', `${tds} ppm -> ${Math.round(permeateTDS)} ppm`],
+      ['Storage tank (0.5 day)', `${Math.round(storageTank).toLocaleString()} L`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [{ name: 'Residential Treatment Train', stages: train }],
+    note: 'Reject water (25% of feed) can be reused for gardening, toilet flushing, or cooling tower make-up.'
+  });
 }
 
 // ============================================================
@@ -1225,6 +1402,33 @@ function calcCommercial() {
   `;
   document.getElementById('commercial-results').innerHTML = html;
   document.getElementById('commercial-results').classList.remove('hidden');
+  roSave('commercial', {
+    title: 'Commercial Building RO Plant Sizing Report',
+    subtitle: `${occ} Occupants | ${floors} Floors | Borewell TDS ${tds} ppm`,
+    kpis: [
+      { label: 'Occupants', value: `${occ.toLocaleString()} persons` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(feed).toLocaleString()} L/day` },
+      { label: 'HP Pump Power', value: `${pumpPower.toFixed(1)} kW` }
+    ],
+    specRows: [
+      ['Occupants', String(occ)],
+      ['Floors / zones', String(floors)],
+      ['Drinking water demand', `${drinkingDemand.toLocaleString()} L/day`],
+      ['HVAC make-up demand', `${hvac.toLocaleString()} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed water required', `${Math.round(feed).toLocaleString()} L/day`],
+      ['Reject water', `${Math.round(reject).toLocaleString()} L/day`],
+      ['Peak flow rate', `${peakFlow.toFixed(1)} L/min`],
+      ['Membranes', `${membranes} x ${membraneSize}" BWRO`],
+      ['Feed / Permeate TDS', `${tds} ppm -> ${Math.round(permeateTDS)} ppm`],
+      ['Storage tank (0.4 day)', `${Math.round(storageTank).toLocaleString()} L`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [{ name: 'Commercial Building Treatment Train', stages: train }],
+    note: 'Consider a separate softener-only train for HVAC make-up to reduce RO membrane footprint.'
+  });
 }
 
 // ============================================================
@@ -1318,6 +1522,34 @@ function calcHotel() {
   `;
   document.getElementById('hotel-results').innerHTML = html;
   document.getElementById('hotel-results').classList.remove('hidden');
+  roSave('hotel', {
+    title: `Hotel (${star}-Star) RO Plant Sizing Report`,
+    subtitle: `${rooms} Rooms (${(occ * 100).toFixed(0)}% Occ.) | Borewell TDS ${tds} ppm`,
+    kpis: [
+      { label: 'Star Rating', value: `${star} Star` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Feed Water', value: `${Math.round(feed).toLocaleString()} L/day` },
+      { label: 'HP Pump Power', value: `${pumpPower.toFixed(1)} kW` }
+    ],
+    specRows: [
+      ['Star rating', `${star} Star`],
+      ['Total / occupied rooms', `${rooms} / ${Math.round(occupiedRooms)} keys`],
+      ['Per-key demand', `${DEMAND.hotel.star_demand[star]} L/key/day`],
+      ['Guest water demand', `${Math.round(guestDemand).toLocaleString()} L/day`],
+      ['Kitchen demand', `${kitchenDemand.toLocaleString()} L/day`],
+      ['Laundry demand', `${laundryDemand.toLocaleString()} L/day`],
+      ['Pool make-up demand', `${Math.round(poolDemand).toLocaleString()} L/day`],
+      ['Total daily demand', `${Math.round(demand).toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed / Reject water', `${Math.round(feed).toLocaleString()} / ${Math.round(reject).toLocaleString()} L/day`],
+      ['Membranes', `${membranes} x ${membraneSize}" BWRO`],
+      ['Feed / Permeate TDS', `${tds} ppm -> ${Math.round(permeateTDS)} ppm`],
+      ['Storage tank (0.4 day)', `${Math.round(storageTank).toLocaleString()} L`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [{ name: 'Hotel Treatment Train', stages: train }],
+    note: starNotes[star]
+  });
 }
 
 // ============================================================
@@ -1390,6 +1622,32 @@ function calcDormitory() {
   `;
   document.getElementById('dormitory-results').innerHTML = html;
   document.getElementById('dormitory-results').classList.remove('hidden');
+  roSave('dormitory', {
+    title: 'Dormitory / Canteen RO Plant Sizing Report',
+    subtitle: `${residents} Residents | ${meals} Meals/day | Borewell TDS ${tds} ppm`,
+    kpis: [
+      { label: 'Residents', value: `${residents.toLocaleString()} persons` },
+      { label: 'Design Permeate', value: `${Math.round(permeate).toLocaleString()} L/day` },
+      { label: 'Peak Flow (3x)', value: `${peakFlow.toFixed(1)} L/min` },
+      { label: 'Storage Tank', value: `${Math.round(storageTank).toLocaleString()} L` }
+    ],
+    specRows: [
+      ['Number of residents', String(residents)],
+      ['Meals served / day', String(meals)],
+      ['Per-capita drinking demand', `${lpcd} L/day`],
+      ['Drinking / cooking demand', `${drinkingDemand.toLocaleString()} / ${mealDemand.toLocaleString()} L/day`],
+      ['Total daily demand', `${demand.toLocaleString()} L/day`],
+      ['Design permeate (20% margin)', `${Math.round(permeate).toLocaleString()} L/day`],
+      ['Feed / Reject water', `${Math.round(feed).toLocaleString()} / ${Math.round(reject).toLocaleString()} L/day`],
+      ['Membranes', `${membranes} x ${membraneSize}" BWRO`],
+      ['Feed / Permeate TDS', `${tds} ppm -> ${Math.round(permeateTDS)} ppm`],
+      ['Storage tank (0.5 day)', `${Math.round(storageTank).toLocaleString()} L`],
+      ['Peak factor', `${PEAK_FACTOR_DORM}x (burst demand)`],
+      ['HP pump power', `${pumpPower.toFixed(1)} kW`]
+    ],
+    trains: [{ name: 'Dormitory / Canteen Treatment Train', stages: train }],
+    note: 'Buffer burst meal-time demand with 0.5-0.75 day storage tank capacity.'
+  });
 }
 
 // ============================================================
@@ -1467,6 +1725,19 @@ function calcCompare() {
     </div>
   `;
   document.getElementById('compare-results').classList.remove('hidden');
+  roSave('compare', {
+    title: 'RO Plant Cross-Application Comparison Matrix',
+    subtitle: 'Typical Design Values | Borewell 1500 ppm TDS | 75% Recovery',
+    customTables: [{
+      heading: '1. Comparison Matrix',
+      head: [['Application', 'Demand (L/day)', 'Permeate (L/day)', 'Feed (L/day)', 'Membranes', 'Permeate TDS', 'Pump (kW)', 'Treatment Train']],
+      body: scenarios.map(s => {
+        const r = s.calc();
+        return [s.name, r.demand.toLocaleString(), r.permeate.toLocaleString(), r.feed.toLocaleString(), `${r.membranes} x ${r.membraneSize}"`, `${r.permeateTDS} ppm`, String(r.pumpPower), r.train];
+      })
+    }],
+    note: 'Hospitals require 2-3x the membrane count of similarly sized applications due to the critical-grade 2-pass RO + EDI polishing train.'
+  });
 }
 
 function calcResidentialCompare(units, ppf, lpcd) {
@@ -1576,7 +1847,7 @@ function renderStandards() {
 
   const hospitalParams = [
     { dept: 'Dialysis (AAMI/ISO 23500-3)', std: 'AAMI/ISO 23500', bacteria: '< 100 CFU/mL', endotoxin: '< 0.25 EU/mL', resistivity: '—' },
-    { dept: 'Dialysis Ultrapore', std: 'ISO 23500-3', bacteria: '< 10 CFU/mL', endotoxin: '< 0.03 EU/mL', resistivity: '—' },
+    { dept: 'Dialysis Ultrapure', std: 'ISO 23500-3', bacteria: '< 10 CFU/mL', endotoxin: '< 0.03 EU/mL', resistivity: '—' },
     { dept: 'CSSD / Sterile Services', std: 'HTM 01-01', bacteria: '< 10 CFU/mL', endotoxin: '< 0.25 EU/mL', resistivity: '—' },
     { dept: 'Lab (CLRW)', std: 'CLSI C3-A4', bacteria: '< 10 CFU/mL', endotoxin: '< 0.25 EU/mL', resistivity: '≥ 1 MΩ·cm' },
     { dept: 'Lab Type I (point-of-use)', std: 'ASTM D1193', bacteria: '< 1 CFU/mL', endotoxin: '< 0.03 EU/mL', resistivity: '≥ 18 MΩ·cm' },
@@ -1593,6 +1864,108 @@ function renderStandards() {
       <td class="num">${p.resistivity}</td>
     </tr>
   `).join('');
+
+  roSave('standards', {
+    title: 'RO Drinking & Hospital Water Quality Standards',
+    subtitle: 'IS 10500:2012 | WHO Guidelines | AAMI/ISO 23500 | CLSI C3-A4',
+    customTables: [
+      {
+        heading: '1. Drinking Water Quality Limits',
+        head: [['Parameter', 'IS 10500:2012', 'WHO Guideline', 'Design Target', 'RO Rejection']],
+        body: drinkingParams.map(p => [p.param, p.is10500, p.who, p.target, p.rejection])
+      },
+      {
+        heading: '2. Hospital-Specific Water Quality Standards',
+        head: [['Department', 'Standard', 'Bacterial Limit', 'Endotoxin', 'Resistivity']],
+        body: hospitalParams.map(p => [p.dept, p.std, p.bacteria, p.endotoxin, p.resistivity])
+      }
+    ]
+  });
+}
+
+// ============================================================
+// UNIFIED EXPORTS (ExportUtils)
+// ============================================================
+window._roExports = {};
+function roSave(key, payload) { window._roExports[key] = Object.assign({ key }, payload); }
+
+function roGetActiveKey() {
+  const activeTabBtn = document.querySelector('#tabs button.active');
+  const tab = activeTabBtn ? activeTabBtn.dataset.tab : 'hospital';
+  if (tab === 'hospital') {
+    const deptBtn = document.querySelector('#hospital-dept-tabs button.active');
+    const dept = deptBtn ? deptBtn.dataset.dept : 'overview';
+    return dept === 'overview' ? 'hospital' : dept;
+  }
+  return tab;
+}
+
+function roGetActiveSpec() {
+  const key = roGetActiveKey();
+  const runners = {
+    hospital: calcHospital, dialysis: calcDialysis, cssd: calcCSSD,
+    lab: calcLab, kitchen: calcKitchen, residential: calcResidential,
+    commercial: calcCommercial, hotel: calcHotel, dormitory: calcDormitory,
+    compare: calcCompare, standards: renderStandards
+  };
+  if (!window._roExports[key] && runners[key]) runners[key]();
+  const d = window._roExports[key] || window._roExports.hospital;
+  const sections = [];
+  if (d.customTables) {
+    d.customTables.forEach(t => sections.push(t));
+  } else {
+    sections.push({
+      heading: '1. System Specifications',
+      head: [['Parameter', 'Value']],
+      body: d.specRows || [],
+      columnStyles: { 1: { halign: 'right' } }
+    });
+    (d.trains || []).forEach((tr, idx) => {
+      sections.push({
+        heading: `${idx + 2}. ${tr.name}`,
+        head: [['Stage', 'Unit Operation', 'Design Duty']],
+        body: tr.stages.map((s, i) => [String(i + 1), s.name, s.detail])
+      });
+    });
+  }
+  if (d.note) sections.push({ heading: 'Design Note', note: d.note });
+  return {
+    key: d.key,
+    filenameBase: ('RO_Plant_' + d.key).replace(/[^\w-]+/g, '_'),
+    title: d.title,
+    subtitle: d.subtitle,
+    orientation: d.key === 'compare' ? 'landscape' : 'portrait',
+    kpis: d.kpis || [],
+    sections,
+    disclaimer: 'Preliminary RO plant sizing based on IS 10500:2012, WHO Guidelines, and standard demand factors. Confirm full feed-water chemical analysis before final design.'
+  };
+}
+
+function downloadROPDF() {
+  const s = roGetActiveSpec();
+  return ExportUtils.exportPDF(Object.assign({ filename: s.filenameBase + '.pdf' }, s));
+}
+
+function downloadROWord() {
+  const s = roGetActiveSpec();
+  return ExportUtils.exportWord(Object.assign({ filename: s.filenameBase + '.doc', format: 'doc' }, s));
+}
+
+function downloadROExcel() {
+  const s = roGetActiveSpec();
+  const sheets = s.sections.filter(sec => sec.head || sec.body).map((sec, idx) => ({
+    name: (sec.heading || ('Sheet ' + (idx + 1))).replace(/^\d+\.\s*/, '').slice(0, 31),
+    title: sec.heading || s.title,
+    headerRows: [0],
+    colWidths: sec.head && sec.head[0] && sec.head[0].length > 3 ? undefined : [36, 30, 36],
+    rows: [...(sec.head || []), ...(sec.body || [])]
+  }));
+  return ExportUtils.exportExcel({
+    filename: s.filenameBase + '.xlsx',
+    title: s.title,
+    subtitle: s.subtitle,
+    sheets
+  });
 }
 
 // ============================================================

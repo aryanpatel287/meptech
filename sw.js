@@ -1,5 +1,5 @@
 // MEPTech Consultant Offline Service Worker
-const CACHE_NAME = 'meptech-tools-v1.4';
+const CACHE_NAME = 'meptech-tools-v1.6';
 const OFFLINE_URLS = [
   "./",
   "./DM_Plant_Design_Platform.html",
