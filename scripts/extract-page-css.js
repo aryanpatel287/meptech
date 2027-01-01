@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Atomep Enteam — Mechanical Page-Specific CSS Extractor
+ * MEPTech Consultants — Mechanical Page-Specific CSS Extractor
  * 
  * Safely extracts embedded <style> blocks in <head> into dedicated css/pages/<page>.css files
  * without changing CSS rules, HTML structure, JS, or calculation logic.
@@ -89,7 +89,7 @@ function extractHeadStyles(html) {
 
 function run() {
   console.log('======================================================');
-  console.log(' Atomep Enteam — Page-Specific CSS Extractor');
+  console.log(' MEPTech Consultants — Page-Specific CSS Extractor');
   console.log(` Mode: ${IS_DRY_RUN ? 'DRY-RUN (No files will be modified)' : 'EXECUTE (Extracting CSS)'}`);
   console.log('======================================================\n');
 
@@ -211,7 +211,7 @@ function run() {
 
   // Print Summary and Write Report
   let reportText = `======================================================\n`;
-  reportText += `Atomep Enteam — Page-Specific CSS Extraction Report\n`;
+  reportText += `MEPTech Consultants — Page-Specific CSS Extraction Report\n`;
   reportText += `======================================================\n\n`;
   reportText += `Timestamp: ${new Date().toISOString()}\n`;
   reportText += `Mode: ${IS_DRY_RUN ? 'DRY-RUN' : 'APPLIED'}\n`;

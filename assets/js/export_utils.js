@@ -619,8 +619,20 @@
 
           arr.forEach(function (val, cIdx) {
             var cell = excelRow.getCell(cIdx + 1);
-            cell.value = val;
-            cell.font = { name: 'Calibri', size: 10, color: { argb: BRAND.navyArgb } };
+            var isRich = val !== null && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date);
+            if (isRich && typeof val.formula === 'string') {
+              cell.value = { formula: val.formula, result: val.result };
+            } else if (isRich) {
+              cell.value = val.value !== undefined ? val.value : null;
+            } else {
+              cell.value = val;
+            }
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: isRich && !!val.bold,
+              color: { argb: (isRich && val.fontColorArgb) || BRAND.navyArgb }
+            };
             cell.border = {
               top: { style: 'thin', color: { argb: BRAND.borderArgb } },
               left: { style: 'thin', color: { argb: BRAND.borderArgb } },
@@ -633,8 +645,23 @@
             } else if (isSectionRow) {
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BRAND.iceArgb } };
               cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: BRAND.blueArgb } };
-            } else if (rIdx % 2 === 1) {
+            } else if (isRich && val.fillArgb) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: val.fillArgb } };
+            } else if (!sheetSpec.skipDefaultStripe && rIdx % 2 === 1) {
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            }
+            var numFmt = (isRich && val.numFmt) || (sheetSpec.colNumFmts && sheetSpec.colNumFmts[cIdx]);
+            if (numFmt && !isHeaderRow && !isSectionRow) {
+              cell.numFmt = numFmt;
+            }
+            if (isRich && (val.align || val.wrapText)) {
+              cell.alignment = {
+                horizontal: val.align || 'left',
+                vertical: val.wrapText ? 'top' : 'middle',
+                wrapText: !!val.wrapText
+              };
+            } else if (sheetSpec.wrapCols && sheetSpec.wrapCols.indexOf(cIdx) !== -1 && !isHeaderRow) {
+              cell.alignment = { horizontal: 'left', vertical: 'top', wrapText: true };
             }
           });
           if (isSectionRow && maxCols > 1) {

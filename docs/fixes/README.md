@@ -1,6 +1,6 @@
 # Per-Tool Export Fix Reports (`docs/fixes/`)
 
-All 12 MEPTech Consultant calculators route their exports through the single unified utility module [`assets/js/export_utils.js`](../../assets/js/export_utils.js) using the offline Base64 logo module [`assets/js/meptech_logo_data.js`](../../assets/js/meptech_logo_data.js).
+All 13 MEPTech Consultant calculators route their exports through the single unified utility module [`assets/js/export_utils.js`](../../assets/js/export_utils.js) using the offline Base64 logo module [`assets/js/meptech_logo_data.js`](../../assets/js/meptech_logo_data.js).
 
 | Tool | HTML File | Exports | Summary |
 |---|---|---|---|
@@ -10,6 +10,7 @@ All 12 MEPTech Consultant calculators route their exports through the single uni
 | [NBCS 2026 Pipe Size Calculator](NBCS_2026_Pipe_Size_Calculator.md) | `NBCS_2026_Pipe_Size_Calculator.html` | PDF, Word (.doc), Excel (.xlsx) | 3 issue(s) fixed |
 | [Storm Water Sump Design Tool](Storm_Sump_Design_Tool.md) | `Storm_Sump_Design_Tool.html` | CSV, JSON, Print | 2 issue(s) fixed |
 | [Pump Head Calculator](pump-head-calculator.md) | `pump-head-calculator.html` | PDF, Word (.doc), Excel (.xlsx), Print | 3 issue(s) fixed |
+| [Plumbing & Drainage Estimator](meptech-plumbing-estimator.md) | `meptech-plumbing-estimator.html` | Excel (.xlsx), PDF (.pdf), Word (.doc) | 6 issue(s) fixed |
 | [Water Treatment Plant Designer](Water_Treatment_Plant_Designer.md) | `Water_Treatment_Plant_Designer.html` | PDF, Word (.docx), Excel (.xlsx), PNG (PFD/P&ID/3D) | 4 issue(s) fixed |
 | [Water Softener Plant Designer](Water_Softener_Plant_Designer.md) | `Water_Softener_Plant_Designer.html` | PDF, Word (.doc), Excel (.xlsx) | 3 issue(s) fixed |
 | [RO Plant Sizing Calculator](RO_Plant_Sizing_Calculator.md) | `RO_Plant_Sizing_Calculator.html` | Print / Save PDF | 1 issue(s) fixed |

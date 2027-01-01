@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plumbing &amp; Drainage Estimator (AMC SOR 2023-24) — MEPTech Consultant</title>
+<!-- MEPTech Consultant Design System (Light Theme Only) -->
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/utilities.css">
+<link rel="stylesheet" href="css/pages/meptech-plumbing-estimator.css">
+<!-- Local Offline Vendor Libraries -->
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<!-- Unified Export & Offline Logo Modules -->
+<script src="assets/js/meptech_logo_data.js"></script>
+<script src="assets/js/export_utils.js"></script>
+<!-- PWA & Offline Support -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#29599f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      reg.update();
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(function(err) {
+      console.log('SW registration note:', err);
+    });
+  });
+
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+}
+</script>
+</head>
+<body>
+
+<!-- MEPTech Consultant Nav Bar -->
+<nav class="mep-nav">
+  <div class="mep-nav-inner">
+    <a href="index.html" class="mep-logo">
+      <img src="assets/img/meptech-logo.png" alt="MEPTech" width="169" height="30">
+    </a>
+    <button class="mep-nav-toggle" aria-label="Toggle navigation menu" onclick="document.body.classList.toggle('mep-menu-open')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="mep-nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#tools">Tools</a>
+      <a href="index.html#expertise">Expertise</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-1400">
+  <a href="index.html#tools" class="mep-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to All Tools
+  </a>
+</div>
+
+<main class="est-main">
+  <header class="est-header">
+    <div class="est-eyebrow">BOQ &amp; Cost Estimation Tool</div>
+    <h1>Plumbing &amp; Drainage Estimator</h1>
+    <p>Plumbing, sanitary and drainage BOQ estimator based on AMC Ahmedabad building SOR 2023-24, Chapters 23 and 24 (135 schedule items).</p>
+    <div class="est-meta">
+      <span class="est-tag">AMC SOR 2023-24</span>
+      <span class="est-tag">Ch. 23: Water Supply &amp; Sanitary</span>
+      <span class="est-tag">Ch. 24: Drainage &amp; Sewerage</span>
+      <span class="est-tag">Offline Ready</span>
+    </div>
+    <div class="est-dl-bar">
+      <button type="button" class="est-dl-btn est-dl-xlsx" onclick="downloadExcel()">Export Excel (.xlsx)</button>
+      <button type="button" class="est-dl-btn est-dl-pdf" onclick="downloadPDF()">Export PDF (.pdf)</button>
+      <button type="button" class="est-dl-btn est-dl-doc" onclick="downloadWord()">Export Word (.doc)</button>
+      <span class="est-dl-hint">Exports selected items (or full schedule if none entered) with live Excel formulas</span>
+    </div>
+  </header>
+
+  <section class="est-kpis" aria-label="Estimate summary">
+    <div class="est-kpi">
+      <div class="est-kpi__label">Selected Items</div>
+      <div class="est-kpi__value" id="k-count">0 / 135</div>
+    </div>
+    <div class="est-kpi">
+      <div class="est-kpi__label">Subtotal (Rs.)</div>
+      <div class="est-kpi__value" id="k-sub">0.00</div>
+    </div>
+    <div class="est-kpi est-kpi--accent">
+      <div class="est-kpi__label">Grand Total (Rs.)</div>
+      <div class="est-kpi__value" id="k-total">0.00</div>
+    </div>
+    <div class="est-kpi">
+      <div class="est-kpi__label">Visible Rows</div>
+      <div class="est-kpi__value" id="k-visible">135</div>
+    </div>
+  </section>
+
+  <section class="est-controls" aria-label="Filter and project details">
+    <label class="est-field">Project name
+      <input type="text" id="proj" placeholder="Project name">
+    </label>
+    <label class="est-field">Chapter
+      <select id="ch">
+        <option value="">All (135 items)</option>
+        <option value="23">23 — Water supply &amp; sanitary (90)</option>
+        <option value="24">24 — Drainage &amp; sewerage (45)</option>
+      </select>
+    </label>
+    <label class="est-field est-field--grow">Search code, NBO or description
+      <input type="search" id="q" placeholder="e.g. CPVC 25, 23.112, Nahni trap">
+    </label>
+    <label class="est-check">
+      <input type="checkbox" id="sel"> Selected only
+    </label>
+    <button type="button" class="est-clear-btn" onclick="resetEstimate()">Clear Quantities</button>
+  </section>
+
+  <p class="est-formula-note">
+    <strong>Formulas:</strong> Per-metre (Rmt) items: Quantity = Nos &times; Length (a blank one counts as 1; both blank = 0). Each items: Quantity = Nos; length is noted but not multiplied. Amount = Quantity &times; Rate. Escalation = Subtotal &times; E%. Contingency = (Subtotal + Escalation) &times; C%. GST = (Subtotal + Escalation + Contingency) &times; G%. Total = sum of all four.
+  </p>
+
+  <div class="est-table-wrap">
+    <table class="est-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>NBO</th>
+          <th>Description</th>
+          <th>Unit</th>
+          <th class="r">Rate (Rs.)</th>
+          <th>Nos</th>
+          <th>Length (m)</th>
+          <th class="r">Qty</th>
+          <th class="r">Amount (Rs.)</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="est-empty" id="est-empty" hidden>No matching SOR items found.</div>
+  </div>
+
+  <div class="est-summary-wrap">
+    <table class="est-sum">
+      <tr><td>Subtotal</td><td></td><td class="r" id="s0">0.00</td></tr>
+      <tr><td>Escalation %</td><td><input type="number" id="e" value="0" min="0" step="any" aria-label="Escalation percentage"></td><td class="r" id="s1">0.00</td></tr>
+      <tr><td>Contingency %</td><td><input type="number" id="c" value="0" min="0" step="any" aria-label="Contingency percentage"></td><td class="r" id="s2">0.00</td></tr>
+      <tr><td>GST %</td><td><input type="number" id="g" value="18" min="0" step="any" aria-label="GST percentage"></td><td class="r" id="s3">0.00</td></tr>
+      <tr class="est-total"><td>Total (Rs.)</td><td></td><td class="r" id="s4">0.00</td></tr>
+    </table>
+  </div>
+
+  <footer class="est-footer">
+    <span>MEPTech Consultant — Plumbing &amp; Drainage Estimator (AMC Ahmedabad SOR 2023-24)</span>
+    <span>Verify all rates and quantities against current tender documents before execution.</span>
+  </footer>
+</main>
+
+<script>
+const D=[{"c": "23001AA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(A) 15mm", "u": "Rmt", "r": 244.13}, {"c": "23001BA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(B) 20mm", "u": "Rmt", "r": 297.25}, {"c": "23001CA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(C) 25mm", "u": "Rmt", "r": 393.93}, {"c": "23001DA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(D) 32mm", "u": "Rmt", "r": 491.51}, {"c": "23001EA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(E) 40mm", "u": "Rmt", "r": 596.73}, {"c": "23001FA", "n": "23.2", "d": "Providing and fixing to wall, ceiling and floor galvanised Mild steel tubes (Medium grade) of the following nominal bore, tube fitting and clamps including making good the wall ceiling and floor.(F) 50mm", "u": "Rmt", "r": 779.6}, {"c": "23002AA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately)(A) 15mm", "u": "Rmt", "r": 150.91}, {"c": "23002BA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately)(B) 20mm", "u": "Rmt", "r": 190.97}, {"c": "23002CA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately) (C) 25mm", "u": "Rmt", "r": 279.39}, {"c": "23002DA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately)(D) 40mm", "u": "Rmt", "r": 421.12}, {"c": "23002EA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately)(E) 65mm", "u": "Rmt", "r": 716.66}, {"c": "23002HA", "n": "23.4", "d": "Providing and laying in trenches galvanised mild steel tubes (Medium grade) of the following nominal bore, and tube fitting (Earthwork in trenches to be measured and paid for separately)(H) 80mm", "u": "Rmt", "r": 910.69}, {"c": "23003", "n": "23.6", "d": "Making connection of galvanised Mild steel distribution branch with galvanised mild steel main 50mm to 80mm nominal bore by providing and fixing tee including cutting and threading the pipes complete.", "u": "Each", "r": 600.08}, {"c": "23004A", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 6.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(A) 20mm", "u": "Rmt", "r": 78.12}, {"c": "23004B", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 6.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(B) 25mm", "u": "Rmt", "r": 100.49}, {"c": "23004C", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 10.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(C) 32mm", "u": "Rmt", "r": 116.4}, {"c": "23004D", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 10.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(D) 40mm", "u": "Rmt", "r": 124.43}, {"c": "23004E", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 10.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(E) 50mm", "u": "Rmt", "r": 165.38}, {"c": "23004F", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 10.0 Kg. F/Cm2 working pressure polythene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(F) 75mm", "u": "Rmt", "r": 274.68}, {"c": "23004G", "n": "23.8", "d": "Providing and fixing to wall ceiling and floor 10.0 Kg. F/Cm2 working pressure poluthene pipes of the following outside Dia. Low densidy, complete with special falnge compression type fittings, wall clipsetc. including making good the wall ceiling and floor.(G)110 mm", "u": "Rmt", "r": 332.91}, {"c": "23005BA", "n": "23.79", "d": "Providing and fixing cast iron spigot and socket soil, waste and ventilating pipes of the following nominal size.(B) 75mm dia.", "u": "Rmt", "r": 732.09}, {"c": "23005CA", "n": "23.79", "d": "Providing and fixing cast iron spigot and socket soil, waste and ventilating pipes of the following nominal size.(C) 100mm dia.", "u": "Rmt", "r": 881.64}, {"c": "23006B", "n": "", "d": "Providing and fixing in position cowel went to pipes.(B) 75mm dia.", "u": "Each", "r": 385.88}, {"c": "23006C", "n": "", "d": "Providing and fixing in position cowel went to pipes.(C) 100mm dia", "u": "Each", "r": 496.9}, {"c": "23008", "n": "23.857", "d": "Providing and fixing cast iron (Spun) Nahni trap of the following nominal diameter of self cleaning design with C.I. screaed down or higned grating including cost of cutting and making good the walls and floor 100mm inlet and 50mm outlet.(C) 100mm dia.", "u": "Each", "r": 600.08}, {"c": "23009", "n": "23.111", "d": "Providing and fixing water closet squatting Pan (Indian type W.C. Pan) size 580mm (Earthwork, bed concrete, foot reste and trap to be measured and paid for separately) (A) Vitreous China.(I) Long pattern = White colour", "u": "Each", "r": 926.1}, {"c": "23010", "n": "23.112", "d": "Providing and fixing wsh down water closet (European type, W.C. Pan) with integral P or S trap including jointing the trap with soil pipe in Cement Mortar 1:1 (1-Cement : 1-fine sand) (Seal and cover to be measured and paid for separately)(A) vitreous China Pattern :(i) in white colour", "u": "Each", "r": 1290.8}, {"c": "23011", "n": "23.113", "d": "Providing and fixing 100mm size P or S trap for water closet squatting pan including jointing the trap with the pan and soil pipe in cement Mortar 1:1 (1-Cement : 1-Fine sand)(A) Vitreous China.", "u": "Each", "r": 311.85}, {"c": "23012", "n": "23.114", "d": "Providing and fixing in Cement Mortar 1:3 (1- Cement : 3-coarse sand)a, pair of white vitreous China 250mm x 130mm x 30mm footrest to long pattern squatting pan water closet.", "u": "Each", "r": 113.54}, {"c": "23013", "n": "23.115", "d": "Providing and fixing 12.5 Litres low level flushing cistern with a pair, of C.I. or Mild brackets, complete with fittings such as lead valve less syphon, 15mm nom.nal size brass ball valve with polythene float, C.P brass handle unions and couplings for connections, with inlet, outlet and overflow pipes, 40mm dia. porcelain enamelled flush bend including cutting holes in walls and making good the same connecting the flush bend with cistern and closet (overflow pipe to be measured and paid for separately)(A) Vitreous China (I) In white colour", "u": "Each", "r": 2321.21}, {"c": "23014", "n": "23.116", "d": "Providing and fixing 12.5 Litres high level C..I. flushing cistern with A pair of C.I. or Mild steel brackets, womplete with fittings such as syplionic arrangement, 15mm nominal size brass ball valve with polythene float, lever G.I. China (60 cm. ) and pull union and couplings for connections with inlet, outlet and overflow pipes etc. including cutting holes in walls and making good the same (overflow pipe to be measured and paid fo separately )", "u": "Each", "r": 1538.93}, {"c": "23015", "n": "23.117", "d": "Providing and fixing in position with clamps etc. 32mm nominal internal diameter galvanised steel tube flush pipe for high level flushing cistern including connecting the flush pipe with cistern and closet and making good the walls and floors.", "u": "Rmt", "r": 338.46}, {"c": "23016", "n": "23.12", "d": "Providing and fixing G.I. inlet connection for flush pipe with W.C. Pan", "u": "Each", "r": 25.52}, {"c": "23017", "n": "23.121", "d": "Providing and fixing plastic seat and cover for wash down water closer with C.P. brass hinges and rubber buffers. (B) Black plastic seal and cover.", "u": "Each", "r": 288.45}, {"c": "23018", "n": "23.127", "d": "Providing and fixing washbasin with single hole for pillar tap with C.I. or M.S. brackets painted white including sutting holes and making good the same but excluding fittings.(A) Vitreous China:(ii) Flat Back washbasin 550 mm x v 400mm size. (i) In white colour.", "u": "Each", "r": 1400.18}, {"c": "23019", "n": "23.13", "d": "Providing and fixing Kitchen sink with C.I. or M.S. brackets, painted white including cutting holes in walls and making good the same but excluding fittings. (C) Vitreous China Sink.(i) 600mm x 450mm x 150mm size", "u": "Each", "r": 2257.69}, {"c": "23020A", "n": "23.135", "d": "Providing and fixing C.P. brass waste for washbasin or sink. (A) 32mmdia.", "u": "Each", "r": 67.24}, {"c": "23020B", "n": "23.135", "d": "Providing and fixing C.P. brass waste for washbasin or sink. (B) 40mm dia.", "u": "Each", "r": 88.94}, {"c": "23021A", "n": "23.136", "d": "Providing and fixing M.I. fisher union for washbasin or sink. (A) 32mm dia.", "u": "Each", "r": 77.97}, {"c": "23021B", "n": "23.136", "d": "Providing and fixing M.I. fisher union for washbasin or sink. (B) 40mm dia.", "u": "Each", "r": 87.77}, {"c": "23022", "n": "23.139", "d": "Providing and fixing 100mm sand cast iron grating for gully, floor or Nahni trap.", "u": "Each", "r": 36.61}, {"c": "23023", "n": "23.141", "d": "Providing and fixing C.P. brass shower rose with 15mm or 20mm inlet.(A) 100mm dia. Each", "u": "Each", "r": 279.37}, {"c": "23024", "n": "23.143", "d": "Providing and fixing 600mm x 450mm bevelled edge mirrror of superior glass mounted on 6mm thick A.C. sheet or plywood sheet and fixing to wooden pluge with C.P. brass screws and washers.", "u": "Each", "r": 825.48}, {"c": "23025", "n": "23.144", "d": "Providing and fixing C.P. brass towel rail comlete with C.P. brass brackets fixed to wooden plugs with C.P. brass scews.(B) 600mm x 20mm size.", "u": "Each", "r": 597.22}, {"c": "23026", "n": "23.145", "d": "Providing and fixing 600mm x 120mm glass shelf with C.P. brass bracket and guard rail complete mixed to wooden plug with C.P. brass screws.", "u": "Each", "r": 561.03}, {"c": "23027", "n": "23.146", "d": "Providing and fixing toilet paper holder.(A) C.P. Brass", "u": "Each", "r": 414.53}, {"c": "23028A1", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(A) Brass screw down bib tap polished bright. (i) 15mm dia.", "u": "Each", "r": 184.98}, {"c": "23028A2", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(A) Brass screw down bib tap polished bright. (ii) 20mm dia.", "u": "Each", "r": 212.68}, {"c": "23028B1", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(B) Brass chromium plated screws down Bib Tap. (i) 15mm dia.", "u": "Each", "r": 184.98}, {"c": "23028B2", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(B) Brass chromium plated screws down Bib Tap. (ii) 20mm dia.", "u": "Each", "r": 212.68}, {"c": "23028C1", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(C) Gun metal screw down bib tap. (i) 15mm dia.", "u": "Each", "r": 157.29}, {"c": "23028C2", "n": "23.92", "d": "Providing and fixing screw down bib taps of following size.(C) Gun metal screw down bib tap. (ii) 20mm dia.", "u": "Each", "r": 176.09}, {"c": "23029A", "n": "23.95", "d": "Providing and fixing pillar tap, capstan head, screw down high pressure with screws, shanks and back nuts. (i) 15mm dia.", "u": "Each", "r": 305.67}, {"c": "23029B", "n": "23.95", "d": "Providing and fixing pillar tap, capstan head, screw down high pressure with screws, shanks and back nuts. (ii) 20mm dia.", "u": "Each", "r": 351.18}, {"c": "23030A", "n": "23.96", "d": "Providing and fixing brass screw down stop tap.(A) 15mm dia.", "u": "Each", "r": 203.79}, {"c": "23030B", "n": "23.96", "d": "Providing and fixing brass screw down stop tap.(B) 20mm dia.", "u": "Each", "r": 221.59}, {"c": "23030C", "n": "23.96", "d": "Providing and fixing brass screw down stop tap.(C) 25mm dia.", "u": "Each", "r": 218.63}, {"c": "23031A", "n": "23.99", "d": "Providing and fixing Gun metal check or non-return fullway wheel valve.(A) 15mm dia.", "u": "Each", "r": 184.98}, {"c": "23031B", "n": "23.99", "d": "Providing and fixing Gun metal check or non-return fullway wheel valve.(B) 20mm dia.", "u": "Each", "r": 201.8}, {"c": "23031C", "n": "23.99", "d": "Providing and fixing Gun metal check or non-return fullway wheel valve.(C) 25mm dia.", "u": "Each", "r": 416.47}, {"c": "23031D", "n": "23.99", "d": "Providing and fixing Gun metal check or non-return fullway wheel valve.(D) 32mm dia.", "u": "Each", "r": 311.61}, {"c": "23031E", "n": "23.99", "d": "Providing and fixing Gun metal check or non-return fullway wheel valve.(E) 40mm dia.", "u": "Each", "r": 656.86}, {"c": "23032A", "n": "", "d": "Providing and fixing chromium plated brass half trun flush cock of approved quality including fixing in pipe line etc. complete.(i) 20mm dia.", "u": "Each", "r": 252.26}, {"c": "23032B", "n": "", "d": "Providing and fixing chromium plated brass half trun flush cock of approved quality including fixing in pipe line etc. complete.(ii) 25mm dia.", "u": "Each", "r": 261.16}, {"c": "23032C", "n": "", "d": "Providing and fixing chromium plated brass half trun flush cock of approved quality including fixing in pipe line etc. complete.(iii) 32mm dia.", "u": "Each", "r": 273.03}, {"c": "23033", "n": "23.122", "d": "Providing and fixing Urinal or approved quality including conecting the Urinal with waste pipe , tap etc. complete.(A) White earthenware flat back or corner type size 430mm x 260mm x 350mm.", "u": "Each", "r": 1026.01}, {"c": "23034", "n": "23.124", "d": "Providing and fixing Urinal of approved quality including connection with trap and with integral longitudinal flush pipe.(A) Squating plate pattern white earthenware 550mm x 300mm.", "u": "Each", "r": 1535.63}, {"c": "23035", "n": "23.134", "d": "Providing and fixing Rubber plug for sink or wash basin.", "u": "Each", "r": 16.98}, {"c": "23036", "n": "", "d": "Providing and fixing chromium plated, bottle trap with necessary couplings of approved quality for wash basin.", "u": "Each", "r": 292.87}, {"c": "23037A1", "n": "", "d": "Providing and fixing ball cock of approved. quality as directed.(A) Copper Metal (i) 25mm dia.", "u": "Each", "r": 131.57}, {"c": "23037A2", "n": "", "d": "Providing and fixing ball cock of approved. quality as directed.(A) Copper Metal (ii) 50mm dia.", "u": "Each", "r": 187.96}, {"c": "23037B1", "n": "", "d": "Providing and fixing ball cock of approved. quality as directed.(B) Abonite (i) 25mm dia.", "u": "Each", "r": 101.89}, {"c": "23037B2", "n": "", "d": "Providing and fixing ball cock of approved. quality as directed.(B) Abonite (ii) 50mm dia.", "u": "Each", "r": 136.52}, {"c": "23038", "n": "", "d": "Providing and fixing C.I. Manhole cover 0.60 M. x 0.45M. size having weight not less than 35Kg.", "u": "Each", "r": 948.68}, {"c": "23039", "n": "", "d": "Providing and fixing G.I. Rain water spout of 50mm dia. and 30cm. length.", "u": "Each", "r": 100.9}, {"c": "23055", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete.[A] 15 mm.", "u": "Rmt", "r": 165.21}, {"c": "23056", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete. [B] 20 mm.", "u": "Rmt", "r": 202.97}, {"c": "23057", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete. [C] 25 mm.", "u": "Rmt", "r": 247.25}, {"c": "23058", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete. [D] 32mm.", "u": "Rmt", "r": 330.36}, {"c": "23059", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete. [E] 40mm.", "u": "Rmt", "r": 437.66}, {"c": "23060", "n": "", "d": "Providing and fixing concealed center point to wall ceiling & floor CPVC (SDR 13.5) PIPE having National Sanitation Foundation (NSF) seal for potable water of following dia. nominal bore tube fittings and clamps including making good the wall, ceiling and floor etc. complete. [F] 50mm.", "u": "Rmt", "r": 647.3}, {"c": "23061", "n": "", "d": "Providing laying and jointing in true line and level 15mm dia. U.P.V.C. Pipe ( SCH- 40) for cold water including fittings as approved by Engineer In Charge. Pipe shall be fixed on the wall with the help of clamp at every two metre C/C or shall be concealed as directed including necessary fittings etc. including testing of pipe and joints and fixing the same with adhesive solvent, including cost of all materials.", "u": "Rmt", "r": 71.93}, {"c": "23062", "n": "", "d": "Providing laying and jointing in true line and level 25mm dia. U.P.V.C. Pipe ( SCH- 40) for cold water including fittings as approved by Engineer In Charge. Pipe shall be fixed on the wall with the help of clamp at every two metre C/C or shall be concealed as directed including necessary fittings etc. including testing of pipe and joints and fixing the same with adhesive solvent, including cost of all materials.", "u": "Rmt", "r": 90.93}, {"c": "23063", "n": "", "d": "Providing laying and jointing in true line and level 32mm dia. U.P.V.C. Pipe ( SCH- 40) for cold water including fittings as approved by Engineer In Charge. Pipe shall be fixed on the wall with the help of clamp at every two metre C/C or shall be concealed as directed including necessary fittings etc. including testing of pipe and joints and fixing the same with adhesive solvent, including cost of all materials.", "u": "Rmt", "r": 117.97}, {"c": "23064", "n": "", "d": "Providing laying and jointing in true line and level 40mm dia. U.P.V.C. Pipe ( SCH- 40) for cold water including fittings as approved by Engineer In Charge. Pipe shall be fixed on the wall with the help of clamp at every two metre C/C or shall be concealed as directed including necessary fittings etc. including testing of pipe and joints and fixing the same with adhesive solvent, including cost of all materials.", "u": "Rmt", "r": 146.65}, {"c": "23065", "n": "", "d": "Providing laying and jointing in true line and level 50mm dia. U.P.V.C. Pipe ( SCH- 40) for cold water including fittings as approved by Engineer In Charge. Pipe shall be fixed on the wall with the help of clamp at every two metre C/C or shall be concealed as directed including necessary fittings etc. including testing of pipe and joints and fixing the same with adhesive solvent, including cost of all materials.", "u": "Rmt", "r": 193.73}, {"c": "23066", "n": "", "d": "Providing, laying and jointing in true line and level 160 diametre U.P.V.C (Type B) conforming to IS 13592-1992 with one end plain and other end socketed with rubber ring, & fittings conforming to ISI 14735-1999 of approved make for drainage system pipe line, pipe shall be jointed with each other with rubber lubricant, pipe shall be fixed on wall using of PVC clamp of the size 160 mm diametre x 210 mm length x 196 mm heigh at every 2000 mm center to center or shall be concealed in walls as directed including necessary fittings such as bends, shoes etc. including testing of pipes and joints and jointed with adhesive solvent cement including cost of all materials.", "u": "Rmt", "r": 822.99}, {"c": "23067", "n": "", "d": "Providing, laying and jointing in true line and level 110 diametre U.P.V.C (Type B) conforming to IS 13592-1992 with one end plain and other end socketed with rubber ring, & fittings conforming to ISI 14735-1999 of approved make for drainage system pipe line, pipe shall be jointed with each other with rubber lubricant, pipe shall be fixed on wall using of PVC clamp of the size 110 mm diametre x 149 mm length x 145 mm heigh at every 2000 mm center to center or shall be concealed in walls as directed including necessary fittings such as bends, shoes etc. including testing of pipes and joints and jointed with adhesive solvent cement including cost of all materials.", "u": "Rmt", "r": 826.88}, {"c": "23068", "n": "", "d": "Providing and fixing PVC SWR Nahni trap IS 14735 for drain - 100 mm diameter with jali of the following nominal diameter of self cleansing design with C.I scread down or hinged grating including the cost of cutting and making good the walls.", "u": "Each", "r": 565.43}, {"c": "23069", "n": "", "d": "Providing and fixing PVC SWR Nahni trap IS 14735 for drain - 75 mm diameter with jali of the following nominal diameter of self cleansing design with C.I scread down or hinged grating including the cost of cutting and making good the walls.", "u": "Each", "r": 552.83}, {"c": "24001AA", "n": "24.1", "d": "Providing and laying (to level or slopes) and jointing with stiff mixture of Cement Mortar in proportion 1:1 Salt glazed stoneware pipes including testing of pipes and joints complete.(A) 100mm dia.", "u": "Rmt", "r": 211.05}, {"c": "24001BA", "n": "24.1", "d": "Providing and laying (to level or slopes) and jointing with stiff mixture of Cement Mortar in proportion 1:1 Salt glazed stoneware pipes including testing of pipes and joints complete.(B) 150mm dia.", "u": "Rmt", "r": 288.23}, {"c": "24002A", "n": "24.2", "d": "Providing and laying Cement concrete 1:5:10 (1- Cement : 5-Fine sand :10-Graded stone aggregate 40mm nominal size) bedding for stoneware pipes of following internal diameters with necessary formwork and curing complete.(A) 100 mm dia. (112 mm Ave.bed thickness)", "u": "Rmt", "r": 125.9}, {"c": "24002B", "n": "24.2", "d": "Providing and laying Cement concrete 1:5:10 (1- Cement : 5-Fine sand :10-Graded stone aggregate 40mm nominal size) bedding for stoneware pipes of following internal diameters with necessary formwork and curing complete.(B) 150mm dia. (166mm Ave. bed thickness)", "u": "Rmt", "r": 211.59}, {"c": "24003A", "n": "", "d": "Providing and laying lime concrete 1:2:4 (1-Lime putty :2-Fine samd : 4-Graded brick aggregates 40mm nominal size) bedding for stoneware pipes of following internal diameters with necessary formwork and curing complete.(A) 100 mm dia. 300mm width (112 mm Ave.bed thickness)", "u": "Rmt", "r": 105.84}, {"c": "24003B", "n": "", "d": "Providing and laying lime concrete 1:2:4 (1-Lime putty :2-Fine samd : 4-Graded brick aggregates 40mm nominal size) bedding for stoneware pipes of following internal diameters with necessary formwork and curing complete.(B) 150mm dia. 450mm width (166mm Ave. bed thickness)", "u": "Rmt", "r": 177.98}, {"c": "24004A1A", "n": "24.17", "d": "Extra over item 24.1 for providing salt Glazed stoneware fittings.(i) Bends of required degree (any redious) of following nominal diameters. (A) 100mm dia.", "u": "Each", "r": 55.61}, {"c": "24004A2A", "n": "24.17", "d": "Extra over item 24.1 for providing salt Glazed stoneware fittings.(i) Bends of required degree (any redious) of following nominal diameters.(B) 150mm dia.", "u": "Each", "r": 63.16}, {"c": "24004BA", "n": "24.17", "d": "Extra over item 24.1 for providing salt Glazed stoneware fittings.(ii) Taper bend of required degree of following internal diameters.(A) 100mm x 150mm", "u": "Each", "r": 73.59}, {"c": "24004C1A", "n": "24.17", "d": "Extra over item 24.1 for providing salt Glazed stoneware fittings.(iii) Single Junction of required angle of following internal diametrs. (A) 100mm.", "u": "Each", "r": 67.15}, {"c": "24004C2A", "n": "24.17", "d": "Extra over item 24.1 for providing salt Glazed stoneware fittings.(iii) Single Junction of required angle of following internal diametrs. (B) 150mm.", "u": "Each", "r": 119.23}, {"c": "24005A", "n": "24.18", "d": "Providing and laying jointing and pointing with stiff mixture of Cement Mortar 1:1 (1-Cement : 1-Fine sand) 150 mm internal diameter salt glazed stoneware half round channels.", "u": "Rmt", "r": 179.16}, {"c": "24006AA", "n": "24.19", "d": "Providing and fixing S.W. gully trap with C.I. grating brick masonry chamber and water tight C.I. cover with frame of 300mm x 300mm size (inside) with standard weight.(i) Square mouth traps. (A) 100mm x 100mm size P type.", "u": "Each", "r": 1279.4}, {"c": "24006B", "n": "24.19", "d": "Providing and fixing S.W. gully trap with C.I. grating brick masonry chamber and water tight C.I. cover with frame of 300mm x 300mm size (inside) with standard weight.(i) Square mouth traps.(B) 150mm x 100mm size P or R type", "u": "Each", "r": 1234.57}, {"c": "24007BA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(B) 150mm", "u": "Rmt", "r": 246.21}, {"c": "24007CA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(C) 250mm", "u": "Rmt", "r": 344.59}, {"c": "24007DA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(D) 300mm", "u": "Rmt", "r": 658.89}, {"c": "24007EA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(E) 450mm", "u": "Rmt", "r": 1050.09}, {"c": "24007FA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(F) 500mm", "u": "Rmt", "r": 1222.55}, {"c": "24007GA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(G) 600mm", "u": "Rmt", "r": 1367.52}, {"c": "24007HA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(H) 900mm", "u": "Rmt", "r": 2162.68}, {"c": "24007KA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(K) 1000mm", "u": "Rmt", "r": 2476.48}, {"c": "24007MA", "n": "24.22", "d": "Providing laying (to level or slopes) and jointing reinforced concrete Light duty non-pressure pipes I.S. class NP2 of the following internal diameter with collars and butt ends prepared for collar joints including testing of joints complete.(M) 1200mm", "u": "Rmt", "r": 3151.45}, {"c": "24008A", "n": "24.27", "d": "Constructing Manhole with R.C.C. top slab in 1:2:4 mix (1-cement :2-coarse sand : 4-graded stone aggregate 20mm nominal size) foundation concrete 1:3:6 mix (1-cement : 3- coarse sand :6-Brick bats 40 + 50mm size) inside plastering 15mm thick with Cement Mortar 1:3 (1-Cement : 3-coarse sand) finished with a floating coat of neat cement and making channels in cement concrete 1:2:4 mix (1- Cement :2-Coarse sand :4-stone aggregate 20mm nominal size) finished smooth complete including curing and festing (i) Inside size 900mm x 1200mm and 1.5M. deep including C.I. cover with frame size 560mm diameter total weight of cover and frame to be not less than 128 kgs. (Wt. of cover 64 Kg. and Wt. of frame 64 Kg.)(A) With 230mm thick walls of brick msonry using brick having crushing strength not less than 35Kg. / Sq.cm. in Cement Mortar 1:5 (1- Cement: 5-Coarse sand) (1) A type depth 0.90 Metre for 150mm diameter sewer.", "u": "Each", "r": 10920.76}, {"c": "24008B", "n": "24.27", "d": "Constructing Manhole with R.C.C. top slab in 1:2:4 mix (1-cement :2-coarse sand : 4-graded stone aggregate 20mm nominal size) foundation concrete 1:3:6 mix (1-cement : 3- coarse sand :6-Brick bats 40 + 50mm size) inside plastering 15mm thick with Cement Mortar 1:3 (1-Cement : 3-coarse sand) finished with a floating coat of neat cement and making channels in cement concrete 1:2:4 mix (1- Cement :2-Coarse sand :4-stone aggregate 20mm nominal size) finished smooth complete including curing and festing (i) Inside size 900mm x 1200mm and 1.5M. deep including C.I. cover with frame size 560mm diameter total weight of cover and frame to be not less than 128 kgs. (Wt. of cover 64 Kg. and Wt. of frame 64 Kg.)(A) With 230mm thick walls of brick msonry using brick having crushing strength not less than 35Kg. / Sq.cm. in Cement Mortar 1:5 (1- Cement: 5-Coarse sand) (2) B type depth 1.50 Metre for 150mm diameter sewer.", "u": "Each", "r": 19139.07}, {"c": "24008C", "n": "24.27", "d": "Constructing Manhole with R.C.C. top slab in 1:2:4 mix (1-cement :2-coarse sand : 4-graded stone aggregate 20mm nominal size) foundation concrete 1:3:6 mix (1-cement : 3- coarse sand :6-Brick bats 40 + 50mm size) inside plastering 15mm thick with Cement Mortar 1:5 (1-Cement : 5-coarse sand) finished with a floating coat of neat cement and making channels in cement concrete 1:2:4 mix (1- Cement :2-Coarse sand :4-stone aggregate 20mm nominal size) finished smooth complete including curing and festing (i) Inside size 900mm x 1200mm and 1.5M. deep including C.I. cover with frame size 560mm diameter total weight of cover and frame to be not less than 128 kgs. (Wt. of cover 64 Kg. and Wt. of frame 64 Kg.)(A) With 230mm thick walls of brick msonry using brick having crushing strength not less than 35Kg. / Sq.cm. in Cement Mortar 1:5 (1- Cement: 5-Coarse sand) (3) C type depth 2.25 Metre for 150mm diameter sewer.", "u": "Each", "r": 23209.64}, {"c": "24008D", "n": "24.27", "d": "(A) With 230mm thick walls of brick msonry using brick having crushing strength not less than 35Kg. / Sq.cm. in Cement Mortar 1:5 (1- Cement: 5- Coarse sand) (4) D type depth 3.15 Metre for 150mm diameter sewer.", "u": "Each", "r": 29952.74}, {"c": "24009A", "n": "24.28", "d": "(I) Extra rate for constructing B.B. masonry for every additional depth of 0.1M. or Part thereof over item No.24.27 (I) for depth from 0.9M to 1.5M.", "u": "Each", "r": 517.78}, {"c": "24009B", "n": "24.28", "d": "(II) Extra rate for constructing B.B. masonry for every additional depth of 0.1M. GR Part thereof over item No.24.27 (I) for depth from 1.50M. to 2.25M.", "u": "Each", "r": 393.26}, {"c": "24009C", "n": "24.28", "d": "(III) Extra rate for constructing B.B. masonry for every additional depth of 0.1M. or Part thereof over item No. 24.27 (III) for depth from 2.25M to 3.15M.", "u": "Each", "r": 544.95}, {"c": "24009D", "n": "24.28", "d": "(IV) Extra rate for constructing B.B. masonry for every additional depth of 0.1M. or Part thereof over item No. 24.27 (IV) for depth above 3.15M.", "u": "Each", "r": 647.03}, {"c": "24010", "n": "24.33", "d": "Providing and fixing cast iron steps of size 500mm x 150mm x 22.5mm and painting with two coats of Anti-corrosive paint etc. complete.", "u": "Each", "r": 162.23}, {"c": "24011A", "n": "24.35", "d": "Supplying and fixing C.I. cover 300mm x 300mm without frame for Gulley trap (Standard pattern) te weight of cover to be not less 4.53 Kg.)", "u": "Each", "r": 491.8}, {"c": "24012A", "n": "24.39", "d": "Providing and erecting at the site of work steel ventilating column of 150m internal diameter and 12.20 Metre High from G.L. to bottom of top grill including C.I. grill and base plate bolts and nuts etc. and excavation in foundation of size 120cm. x 120vcm. x 165cm. and filling the pit with first layer of cement concrete 1:3:6 mix (1-cement :3-coarse sand :6-graded stone aggregate 20mm nominal size) of 120cm. x 120cm. x 90cm. and remaining pit with B.B.C. 1:3:6 mix (1-cement :3-coarse sand:6- Brickbats 40+50mm size) and providing fillet in Cement concrete 1:2:4 mix (1-cement :2- coarse sand :4-graded stone aggregate 20mm. nominal size) at G.L. and 3 coats of silver paint etc. complete.", "u": "Each", "r": 41557.95}, {"c": "24013A", "n": "24.4", "d": "Constructing Brick masonry road gully chamber 500mm x 450mm x 600mm including 500mm x 450mm C.I. horizontal grating wih frame complete.", "u": "Each", "r": 1997.22}, {"c": "24014", "n": "24.41", "d": "Constructing Brick masonry road gully chamber 450mm x 450mm x 775mm with vertical gating complete.", "u": "Each", "r": 2520.65}, {"c": "24015A", "n": "24.42", "d": "Constructing brick masonry road gully chamber 1100mm x 775mm including 500mm x 450mm (C.I. horizontal grating with frame and vertical grating complete.)", "u": "Each", "r": 5077.8}, {"c": "24016AA", "n": "24.44", "d": "Constructing brick masonry chamber for underground C.I. Inspection chamber and bends with bricks having crushing strength not less than 35Kg/Cm2 in C.M. 1:5 C.I. cover with frame (Light duty) 455mm x 610mm intenal dimensions total weight of cover with frame to be not less than 38Kg. (Wt. of cover 23 Kg.) and Wt. of frame 15Kg. ) (R.C.C. top slabe with 1:2:4 mix (1-cement :2- coarse sand :4-graded stone aggregate 20mm size) foundation concrete 1:5:10 inside plaster 15mm thick with cement mortar 1:3 finished smooth with a floating coat of neat cement on walls and bed concrete etc. complete.(i) Inside dimensions 455mmx 610mm and 450mm deep for single pipe line.", "u": "Each", "r": 2903.89}, {"c": "24016BA", "n": "24.44", "d": "Constructing brick masonry chamber for underground C.I. Inspection chamber and bends with bricks having crushing strength not less than 35Kg/Cm2 in C.M. 1:5 C.I. cover with frame (Light duty) 455mm x 610mm intenal dimensions total weight of cover with frame to be not less than 38Kg. (Wt. of cover 23 Kg.) and Wt. of frame 15Kg. ) (R.C.C. top slabe with 1:2:4 mix (1-cement :2- coarse sand :4-graded stone aggregate 20mm size) foundation concrete 1:5:10 inside plaster 15mm thick with cement mortar 1:3 finished smooth with a floating coat of neat cement on walls and bed concrete etc. complete.(ii) Inside dimensions 500mm x 700 mm and 450mm deep for pipe line with one or two inlets.", "u": "Each", "r": 3624.51}, {"c": "24016CA", "n": "24.44", "d": "Constructing brick masonry chamber for underground C.I. Inspection chamber and bends with bricks having crushing strength not less than 35Kg/ Cm2 in C.M. 1:5 C.I. cover with frame (Light duty) 455mm x 610mm intenal dimensions total weight of cover with frame to be not less than 38Kg. (Wt. of cover 23 Kg.) and Wt. of frame 15Kg. ) (R.C.C. top slabe with 1:2:4 mix (1-cement :2- coarse sand :4-graded stone aggregate 20mm size) foundation concrete 1:5:10 inside plaster 15mm thick with cement mortar 1:3 finished smooth with a floating coat of neat cement on walls and bed concrete etc. complete.(iii) Inside dimensions 600mm x 850 mm and 450mm deep for pipe lines with three or more inlets.", "u": "Each", "r": 7109.35}, {"c": "24017A", "n": "24.46", "d": "Extra over items 24.44 for every additional depth of 0.1M. of part thereof beyond 450mm depth for Brick masonry chamber.(i) for 455mm x 610mm size.", "u": "Each", "r": 239.99}, {"c": "24017B", "n": "24.46", "d": "Extra over items 24.44 for every additional depth of 0.1M. of part thereof beyond 450mm depth for Brick masonry chamber.(ii) for 500mm x 700mm size.", "u": "Each", "r": 262.24}, {"c": "24017C", "n": "24.46", "d": "Extra over items 24.44 for every additional depth of 0.1M. of part thereof beyond 450mm depth for Brick masonry chamber.(iii) for 600mm x 850mm size.", "u": "Each", "r": 322.37}, {"c": "24018AA", "n": "", "d": "(A) Providing sock pit of 2.00 Cu.M. Volume including excavating and filling brickbats with dry masonry work at top for 45cm. height including covering the top with stone including providing vatas in C.M. 1:3 with finishing curing etc. complete as directed.", "u": "Each", "r": 1334.91}, {"c": "24018BA", "n": "", "d": "(B) Providing sock pit of 5.00 Cu.M. Volume including excavating and filling brickbats with dry masonry work at top for 45cm. height including covering the top with stone including providing vatas in C.M. 1:3 with finishing curing etc. complete as directed.", "u": "Each", "r": 3338.8}];
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const money=x=>x.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qty=i=>i.u!=='Rmt'?+i.nos:i.nos===''&&i.len===''?0:r2((i.nos===''?1:i.nos)*(i.len===''?1:i.len));
+const amt=i=>r2(qty(i)*i.r);
+const parseNonNeg=raw=>{if(raw===''||raw===null||raw===undefined)return'';const n=Number(raw);return Number.isFinite(n)?Math.max(0,n):''};
+const parsePct=id=>{const n=Number($(id).value);return Number.isFinite(n)?Math.max(0,n):0};
+
+D.forEach((i,k)=>{
+  i.nos='';
+  i.len='';
+  const t=$('tb').insertRow();
+  i.tr=t;
+  t.innerHTML=`<td class="code-col">${i.c}</td><td>${i.n}</td><td></td><td>${i.u}</td><td class="r">${money(i.r)}</td><td><input type="number" min="0" step="any" data-k="${k}" data-f="nos" aria-label="Nos ${i.c}"></td><td><input type="number" min="0" step="any" data-k="${k}" data-f="len" aria-label="Length ${i.c}"></td><td class="r"></td><td class="r"></td>`;
+  t.cells[2].textContent=i.d;
+});
+
+function calc(){
+  let s=0;
+  let selected=0;
+  D.forEach(i=>{
+    const q=qty(i);
+    const a=amt(i);
+    if(q>0)selected++;
+    s+=a;
+    i.tr.cells[7].textContent=q||'';
+    i.tr.cells[8].textContent=q?money(a):'';
+  });
+  s=r2(s);
+  const E=parsePct('e'),C=parsePct('c'),G=parsePct('g');
+  const a=r2(s*E/100);
+  const b=r2((s+a)*C/100);
+  const g=r2((s+a+b)*G/100);
+  const v=[s,a,b,g,r2(s+a+b+g)];
+  v.forEach((x,n)=>$('s'+n).textContent=money(x));
+  if($('k-count'))$('k-count').textContent=selected+' / '+D.length;
+  if($('k-sub'))$('k-sub').textContent=money(v[0]);
+  if($('k-total'))$('k-total').textContent=money(v[4]);
+  return{v,E,C,G,selected};
+}
+
+function filter(){
+  const raw=$('q').value.trim().toLowerCase();
+  const w=raw?raw.split(/\s+/):[];
+  const ch=$('ch').value;
+  const selOnly=$('sel').checked;
+  let vis=0;
+  D.forEach(i=>{
+    const h=(i.c+' '+i.n+' '+i.d).toLowerCase();
+    const show=w.every(x=>h.includes(x))&&i.c.startsWith(ch)&&(!selOnly||qty(i)>0);
+    i.tr.hidden=!show;
+    if(show)vis++;
+  });
+  if($('k-visible'))$('k-visible').textContent=vis;
+  if($('est-empty'))$('est-empty').hidden=vis>0;
+}
+
+function resetEstimate(){
+  D.forEach(i=>{
+    i.nos='';
+    i.len='';
+    const inputs=i.tr.querySelectorAll('input');
+    inputs[0].value='';
+    inputs[1].value='';
+  });
+  $('e').value='0';
+  $('c').value='0';
+  $('g').value='18';
+  calc();
+  filter();
+}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.k!==undefined){
+    D[t.dataset.k][t.dataset.f]=parseNonNeg(t.value);
+  }
+  calc();
+  if(['q','ch','sel'].includes(t.id))filter();
+});
+$('ch').onchange=$('sel').onchange=filter;
+
+// ========== EXPORTS (Unified ExportUtils) ==========
+const getExportRows=()=>{const s=D.filter(qty);return s.length?s:D};
+const baseName=()=>($('proj').value.trim()||'MEPTech_Estimate').replace(/[^\w-]+/g,'_');
+const reportTitle=()=>'Plumbing & Drainage Estimate - '+($('proj').value.trim()||'Estimate');
+const reportSubtitle='AMC Ahmedabad Building SOR 2023-24 (Chapters 23 & 24)';
+const headRow=['Code','NBO','Description','Unit','Rate (Rs.)','Nos','Length (m)','Qty','Amount (Rs.)'];
+const formulaNote='Rmt items: Qty = Nos x Length (blank = 1; both blank = 0). Each items: Qty = Nos (length noted only). Escalation = Subtotal x E%. Contingency = (Subtotal + Escalation) x C%. GST = (Subtotal + Escalation + Contingency) x G%. Total = sum of all four.';
+
+function buildExportSpec(){
+  const{v,E,C,G,selected}=calc();
+  const list=getExportRows();
+  const body=list.map(i=>[i.c,i.n,i.d,i.u,money(i.r),i.nos,i.len,qty(i)||'',qty(i)?money(amt(i)):'']);
+  const totals=[
+    ['Subtotal',money(v[0])],
+    ['Escalation ('+E+'%)',money(v[1])],
+    ['Contingency ('+C+'%)',money(v[2])],
+    ['GST ('+G+'%)',money(v[3])],
+    ['Total (Rs.)',money(v[4])]
+  ];
+  return{
+    title:reportTitle(),
+    subtitle:reportSubtitle,
+    orientation:'landscape',
+    metaLines:[
+      'Project: '+($('proj').value.trim()||'Untitled Estimate')+'  |  Items Exported: '+list.length+(selected?' (selected)':' (full schedule)'),
+      'Escalation: '+E+'%  |  Contingency: '+C+'%  |  GST: '+G+'%'
+    ],
+    kpis:[
+      {label:'Items Exported',value:String(list.length)},
+      {label:'Subtotal',value:'Rs. '+money(v[0])},
+      {label:'GST ('+G+'%)',value:'Rs. '+money(v[3])},
+      {label:'Grand Total',value:'Rs. '+money(v[4])}
+    ],
+    sections:[
+      {
+        heading:'1. Bill of Quantities (AMC SOR 2023-24)',
+        head:[headRow],
+        body:body,
+        styles:{fontSize:6.5,cellPadding:1.5},
+        columnStyles:{
+          0:{cellWidth:18},
+          1:{cellWidth:13},
+          2:{cellWidth:118},
+          3:{cellWidth:11},
+          4:{cellWidth:22,halign:'right'},
+          5:{cellWidth:14,halign:'right'},
+          6:{cellWidth:16,halign:'right'},
+          7:{cellWidth:18,halign:'right'},
+          8:{cellWidth:26,halign:'right'}
+        }
+      },
+      {
+        heading:'2. Estimate Summary',
+        head:[['Component','Amount (Rs.)']],
+        body:totals.slice(0,4),
+        foot:[totals[4]],
+        columnStyles:{0:{cellWidth:120},1:{cellWidth:50,halign:'right'}}
+      },
+      {heading:'3. Calculation Basis',note:formulaNote}
+    ],
+    disclaimer:'Preliminary engineering BOQ estimate based on AMC Ahmedabad Building SOR 2023-24 (Ch. 23 & 24). Verify rates, taxes, and quantities against current tender documents.'
+  };
+}
+
+function downloadExcel(){
+  const{v,E,C,G}=calc();
+  const list=getExportRows();
+  const startRow=5; // ExportUtils.exportExcel places rows[0] on Excel row 5
+  const first=startRow+1; // data starts on Excel row 6
+  const last=first+list.length-1;
+  const sumStart=last+2;
+
+  const sheetRows=[headRow];
+  list.forEach((i,k)=>{
+    const n=first+k;
+    const qVal=qty(i);
+    const aVal=amt(i);
+    const qFormula=i.u==='Rmt'
+      ?`IF(AND(F${n}="",G${n}=""),0,ROUND(IF(F${n}="",1,F${n})*IF(G${n}="",1,G${n}),2))`
+      :`N(F${n})`;
+    sheetRows.push([
+      i.c,
+      i.n,
+      i.d,
+      i.u,
+      {value:i.r,numFmt:'#,##0.00',align:'right'},
+      {value:i.nos===''?null:i.nos,numFmt:'#,##0.00',align:'right'},
+      {value:i.len===''?null:i.len,numFmt:'#,##0.00',align:'right'},
+      {formula:qFormula,result:qVal,numFmt:'#,##0.00',align:'right'},
+      {formula:`ROUND(H${n}*E${n},2)`,result:aVal,numFmt:'#,##0.00',align:'right'}
+    ]);
+  });
+
+  // Blank spacer row + live compounding summary block
+  sheetRows.push([]);
+  sheetRows.push(['','','','','','',{value:'Subtotal',bold:true,align:'right'},'',{formula:`SUM(I${first}:I${last})`,result:v[0],numFmt:'#,##0.00',align:'right',bold:true}]);
+  sheetRows.push(['','','','','','',{value:'Escalation',bold:true,align:'right'},{value:E/100,numFmt:'0.00%',align:'right'},{formula:`ROUND(I${sumStart}*H${sumStart+1},2)`,result:v[1],numFmt:'#,##0.00',align:'right'}]);
+  sheetRows.push(['','','','','','',{value:'Contingency',bold:true,align:'right'},{value:C/100,numFmt:'0.00%',align:'right'},{formula:`ROUND((I${sumStart}+I${sumStart+1})*H${sumStart+2},2)`,result:v[2],numFmt:'#,##0.00',align:'right'}]);
+  sheetRows.push(['','','','','','',{value:'GST',bold:true,align:'right'},{value:G/100,numFmt:'0.00%',align:'right'},{formula:`ROUND((I${sumStart}+I${sumStart+1}+I${sumStart+2})*H${sumStart+3},2)`,result:v[3],numFmt:'#,##0.00',align:'right'}]);
+  sheetRows.push(['','','','','','',{value:'Total (Rs.)',bold:true,align:'right',fillArgb:'FF12294A',fontColorArgb:'FFFFFFFF'},{value:'',fillArgb:'FF12294A'},{formula:`SUM(I${sumStart}:I${sumStart+3})`,result:v[4],numFmt:'#,##0.00',align:'right',bold:true,fillArgb:'FF12294A',fontColorArgb:'FFFF9F43'}]);
+
+  return ExportUtils.exportExcel({
+    filename:baseName()+'.xlsx',
+    title:reportTitle(),
+    subtitle:reportSubtitle,
+    sheets:[{
+      name:'Estimate',
+      title:reportTitle(),
+      headerRows:[0],
+      wrapCols:[2],
+      colWidths:[14,10,64,8,14,10,12,12,18],
+      rows:sheetRows
+    }]
+  });
+}
+
+function downloadPDF(){
+  return ExportUtils.exportPDF(Object.assign({filename:baseName()+'.pdf'},buildExportSpec()));
+}
+
+function downloadWord(){
+  return ExportUtils.exportWord(Object.assign({
+    filename:baseName()+'.doc',
+    format:'doc',
+    extraCss:'@page{size:841.9pt 595.3pt;margin:18pt;}'
+  },buildExportSpec()));
+}
+
+calc();
+filter();
+</script>
+<div class="mep-print-watermark"><img src="assets/img/meptech-logo.png" alt="MEPTech"><span>MEPTech Consultant &mdash; Preliminary Engineering Calculation</span></div>
+</body>
+</html>

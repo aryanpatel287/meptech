@@ -2,7 +2,7 @@
 
 ## 1. Deployment Targets
 - **Primary:** Netlify static CDN (case-sensitive Linux paths, Brotli/gzip compression, HTTP/2).
-- **Secondary:** Direct `file:///` offline execution & PWA offline caching via `sw.js` (`meptech-tools-v1.0`).
+- **Secondary:** Direct `file:///` offline execution & PWA offline caching via `sw.js` (`meptech-tools-v1.3`).
 
 ## 2. Directory Layout
 ```

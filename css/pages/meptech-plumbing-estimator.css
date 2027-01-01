@@ -1,0 +1,406 @@
+/**
+ * MEPTech Consultant — Plumbing & Drainage Estimator Stylesheet
+ * AMC Ahmedabad Building SOR 2023-24 (Chapters 23 & 24)
+ * Light Theme Only (DESIGN.md)
+ */
+
+.est-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+}
+
+.est-header {
+  background: #ffffff;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-top: 4px solid var(--brand-blue, #29599f);
+  border-radius: 4px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+}
+
+.est-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--brand-blue, #29599f);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.est-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary, #ff7a00);
+}
+
+.est-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink, #12294a);
+  letter-spacing: -0.3px;
+}
+
+.est-header p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--body, #52627a);
+  line-height: 1.5;
+}
+
+.est-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.est-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--canvas-soft, #f3f6fa);
+  color: var(--brand-blue, #29599f);
+  border: 1px solid var(--hairline, #dde4ee);
+}
+
+.est-dl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.est-dl-btn {
+  font-family: var(--font-sans, 'Inter', 'Segoe UI', system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 7px 14px;
+  cursor: pointer;
+  background: #ffffff;
+  color: var(--ink, #12294a);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.est-dl-btn:hover {
+  background: var(--canvas-soft, #f3f6fa);
+}
+
+.est-dl-xlsx:hover { color: #15803d; border-color: #16a34a; }
+.est-dl-pdf:hover  { color: #b91c1c; border-color: #dc2626; }
+.est-dl-doc:hover  { color: var(--brand-blue, #29599f); border-color: var(--brand-blue, #29599f); }
+
+.est-dl-hint {
+  font-size: 12px;
+  color: var(--muted, #6c7d96);
+  margin-left: 4px;
+}
+
+/* KPI Strip */
+.est-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.est-kpi {
+  background: #ffffff;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-left: 4px solid var(--brand-blue, #29599f);
+  border-radius: 4px;
+  padding: 12px 16px;
+}
+
+.est-kpi--accent {
+  border-left-color: var(--primary, #ff7a00);
+}
+
+.est-kpi__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--body, #52627a);
+}
+
+.est-kpi__value {
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink, #12294a);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+/* Controls Toolbar */
+.est-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  background: #ffffff;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.est-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink, #12294a);
+}
+
+.est-field--grow {
+  flex: 1;
+  min-width: 220px;
+}
+
+.est-field input[type="text"],
+.est-field input[type="search"],
+.est-field select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink, #12294a);
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 7px 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.est-field input:focus,
+.est-field select:focus,
+.est-table td input:focus,
+.est-sum input:focus {
+  outline: none;
+  border-color: var(--brand-blue, #29599f);
+  box-shadow: 0 0 0 2px rgba(41, 89, 159, 0.14);
+}
+
+.est-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #12294a);
+  padding: 7px 10px;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-radius: 4px;
+  background: var(--canvas-soft, #f3f6fa);
+  cursor: pointer;
+}
+
+.est-clear-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--body, #52627a);
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.est-clear-btn:hover {
+  color: var(--ink, #12294a);
+  background: var(--canvas-soft, #f3f6fa);
+}
+
+/* Formula Note */
+.est-formula-note {
+  background: var(--canvas-soft, #f3f6fa);
+  border: 1px solid var(--hairline, #dde4ee);
+  border-left: 4px solid var(--brand-blue, #29599f);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--body, #52627a);
+  line-height: 1.5;
+}
+
+.est-formula-note strong {
+  color: var(--ink, #12294a);
+}
+
+/* BOQ Table */
+.est-table-wrap {
+  overflow: auto;
+  max-height: 65vh;
+  background: #ffffff;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-radius: 4px;
+}
+
+.est-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 900px;
+  font-size: 13px;
+}
+
+.est-table th,
+.est-table td {
+  border-bottom: 1px solid var(--hairline, #dde4ee);
+  padding: 8px 10px;
+  vertical-align: top;
+  text-align: left;
+  color: var(--ink, #12294a);
+}
+
+.est-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--brand-blue, #29599f);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border-bottom: 3px solid var(--primary, #ff7a00);
+  white-space: nowrap;
+}
+
+.est-table tbody tr:nth-child(even) {
+  background: #f8fafd;
+}
+
+.est-table tbody tr:hover {
+  background: #eef4fc;
+}
+
+.est-table td.r,
+.est-table th.r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  white-space: nowrap;
+}
+
+.est-table td.code-col {
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-blue, #29599f);
+  white-space: nowrap;
+}
+
+.est-table td input {
+  width: 78px;
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #12294a);
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 5px 6px;
+  text-align: right;
+}
+
+.est-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--body, #52627a);
+  font-size: 13px;
+}
+
+/* Summary Card */
+.est-summary-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.est-sum {
+  width: 100%;
+  max-width: 460px;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid var(--hairline, #dde4ee);
+  border-top: 4px solid var(--primary, #ff7a00);
+  border-radius: 4px;
+}
+
+.est-sum td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hairline, #dde4ee);
+  font-size: 13.5px;
+  color: var(--ink, #12294a);
+}
+
+.est-sum td.r {
+  text-align: right;
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.est-sum input {
+  width: 74px;
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink, #12294a);
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong, #c8d3e3);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.est-sum tr.est-total td {
+  background: var(--ink, #12294a);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.est-sum tr.est-total td.r {
+  color: #ff9f43;
+}
+
+.est-footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline, #dde4ee);
+  font-size: 11.5px;
+  color: var(--body, #52627a);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .est-main { padding: 14px 12px 48px; }
+  .est-header { padding: 16px; }
+  .est-header h1 { font-size: 22px; }
+}
+
+@media print {
+  .est-dl-bar, .est-controls, .mep-back, .mep-nav { display: none !important; }
+  .est-table-wrap { max-height: none !important; overflow: visible !important; }
+  .est-table { min-width: 0; font-size: 9px; }
+  .est-table thead th { background: #29599f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

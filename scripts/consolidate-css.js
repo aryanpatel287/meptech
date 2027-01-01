@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Atomep Enteam — Inline CSS Extraction & Shared CSS Consolidation (Phase 2)
+ * MEPTech Consultants — Inline CSS Extraction & Shared CSS Consolidation (Phase 2)
  *
  * 1. Creates a clean, small `css/app.css` containing genuinely shared app-shell styles (.aet-nav, .aet-back, common table scroll).
  * 2. Deduplicates .aet-nav and .aet-back from the 13 `css/pages/*.css` files.
@@ -38,7 +38,7 @@ const IS_DRY_RUN = args.includes('--dry-run');
 
 // 1. Define Canonical Shared App CSS (Genuinely shared navigation, back button, common utilities)
 const APP_CSS_CONTENT = `/**
- * Atomep Enteam — Shared Application Stylesheet (app.css)
+ * MEPTech Consultants — Shared Application Stylesheet (app.css)
  * Common Application Shell: Navigation, Back Control & Global Base Utilities
  */
 
@@ -203,7 +203,7 @@ body.aet-menu-open .aet-nav-links {
 
 function runConsolidation() {
   console.log('======================================================');
-  console.log(' Atomep Enteam — Inline CSS & Shared CSS Consolidation');
+  console.log(' MEPTech Consultants — Inline CSS & Shared CSS Consolidation');
   console.log(` Mode: ${IS_DRY_RUN ? 'DRY-RUN (No files will be modified)' : 'EXECUTE'}`);
   console.log('======================================================\n');
 
@@ -374,7 +374,7 @@ function runConsolidation() {
 
   // 5. Generate and Output Report
   let report = `======================================================\n`;
-  report += `Atomep Enteam — CSS Inline & Shared Consolidation Report\n`;
+  report += `MEPTech Consultants — CSS Inline & Shared Consolidation Report\n`;
   report += `======================================================\n\n`;
   report += `Timestamp: ${new Date().toISOString()}\n`;
   report += `Mode: ${IS_DRY_RUN ? 'DRY-RUN' : 'APPLIED'}\n`;

@@ -1,5 +1,5 @@
 // MEPTech Consultant Offline Service Worker
-const CACHE_NAME = 'meptech-tools-v1.1';
+const CACHE_NAME = 'meptech-tools-v1.3';
 const OFFLINE_URLS = [
   "./",
   "./DM_Plant_Design_Platform.html",
@@ -40,6 +40,7 @@ const OFFLINE_URLS = [
   "./css/pages/firefighting_calculator.css",
   "./css/pages/heat_pump_sizing_tool.css",
   "./css/pages/index.css",
+  "./css/pages/meptech-plumbing-estimator.css",
   "./css/pages/pump-head-calculator.css",
   "./css/tokens.css",
   "./css/utilities.css",
@@ -48,6 +49,7 @@ const OFFLINE_URLS = [
   "./heat_pump_sizing_tool.html",
   "./index.html",
   "./manifest.webmanifest",
+  "./meptech-plumbing-estimator.html",
   "./pump-head-calculator.html"
 ];
 

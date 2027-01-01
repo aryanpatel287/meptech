@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Atomep Enteam — Inline CSS Audit & Analysis Tool
+ * MEPTech Consultants — Inline CSS Audit & Analysis Tool
  */
 
 const fs = require('fs');
@@ -128,7 +128,7 @@ function runAudit() {
   }
 
   let report = '======================================================\n';
-  report += 'Atomep Enteam — Inline CSS Audit Report\n';
+  report += 'MEPTech Consultants — Inline CSS Audit Report\n';
   report += '======================================================\n\n';
   report += `Timestamp: ${new Date().toISOString()}\n`;
   report += `Pages scanned: ${TARGET_FILES.length}\n`;
