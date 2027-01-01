@@ -4,462 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pump Head Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css">
-<link rel="stylesheet" href="assets/css/layout.css">
-<link rel="stylesheet" href="assets/css/components.css">
-<link rel="stylesheet" href="assets/css/forms.css">
-<link rel="stylesheet" href="assets/css/tables.css">
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style>
-:root {
-  --font-body: var(--font-sans);
-  --font-mono: var(--font-mono);
+<!-- MEPTech Consultant Design System (Light Theme Only) -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/utilities.css">
+<link rel="stylesheet" href="css/pages/pump-head-calculator.css">
 
-  --bg: var(--canvas);
-  --surface: var(--surface-card);
-  --surface-elevated: var(--surface-card);
-  --surface-2: var(--canvas-soft);
-  --border: var(--hairline);
-  --border-bright: var(--hairline-strong);
-  --text: var(--ink);
-  --text-dim: var(--body);
-  --text-bright: var(--body-strong);
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/exceljs.min.js"></script>
+<!-- PWA & Offline Support -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#29599f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      reg.update();
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(function(err) {
+      console.log('SW registration note:', err);
+    });
+  });
 
-  --accent: var(--primary);
-  --accent-dim: var(--surface-strong);
-  --accent-bright: var(--primary-active);
-  --teal: var(--text-link);
-  --teal-dim: var(--surface-strong);
-  --amber: var(--accent-warning);
-  --amber-dim: var(--accent-warning-bg);
-  --green: var(--semantic-success);
-  --green-dim: var(--semantic-success-bg);
-  --red: var(--semantic-error);
-  --red-dim: var(--semantic-error-bg);
-  --slate: var(--body);
-  --slate-dim: var(--surface-strong);
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
 }
+</script>
 
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text);
-  background: var(--bg);
-  min-height: 100vh;
-  overflow-wrap: break-word;
-}
-
-/* ---- Layout ---- */
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-header.app-header {
-  padding: 36px 0 28px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 32px;
-}
-.app-header__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--accent);
-  margin-bottom: 10px;
-  display: flex; align-items: center; gap: 8px;
-}
-.app-header__eyebrow::before {
-  content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
-}
-.app-header__title {
-  font-size: clamp(26px, 3.5vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: var(--text-bright);
-  margin: 0 0 8px;
-  line-height: 1.15;
-}
-.app-header__subtitle {
-  font-size: 15px;
-  color: var(--text-dim);
-  max-width: 640px;
-  margin: 0;
-}
-
-/* ---- Section ---- */
-.section { margin-bottom: 36px; }
-.section__head {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 18px;
-}
-.section__num {
-  font-family: var(--font-mono);
-  font-size: 12px; font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-dim);
-  width: 28px; height: 28px;
-  border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.section__title {
-  font-size: 19px; font-weight: 600;
-  color: var(--text-bright);
-  margin: 0;
-}
-.section__hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-dim);
-  margin-left: auto;
-}
-
-/* ---- Card ---- */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-}
-.card--elevated {
-  background: var(--surface-elevated);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-}
-.card--hero {
-  background: color-mix(in srgb, var(--surface) 92%, var(--accent) 8%);
-  border-color: color-mix(in srgb, var(--border) 50%, var(--accent) 50%);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
-}
-.card--recessed {
-  background: var(--surface-2);
-}
-
-/* ---- Grid ---- */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.grid-split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
-@media (max-width: 820px) {
-  .grid-2, .grid-3, .grid-4, .grid-split { grid-template-columns: 1fr; }
-}
-
-/* ---- Form ---- */
-.field { margin-bottom: 16px; }
-.field:last-child { margin-bottom: 0; }
-.field__label {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin-bottom: 6px;
-}
-.field__label-text {
-  font-size: 13px; font-weight: 500; color: var(--text);
-}
-.field__unit {
-  font-family: var(--font-mono);
-  font-size: 11px; color: var(--text-dim);
-}
-.field__hint {
-  font-size: 12px; color: var(--text-dim);
-  margin-top: 5px; line-height: 1.4;
-}
-.input, .select {
-  width: 100%;
-  font-family: var(--font-body);
-  font-size: 15px;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  outline: none;
-}
-.input:focus, .select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-dim);
-}
-.input::placeholder { color: var(--text-dim); opacity: 0.6; }
-.select { cursor: pointer; appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='none' stroke='%2364748b' stroke-width='2' d='M2 4l4 4 4-4'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 32px;
-}
-
-/* radio chip group */
-.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  font-family: var(--font-body);
-  font-size: 13px; font-weight: 500;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-dim);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.chip:hover { border-color: var(--border-bright); color: var(--text); }
-.chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-/* ---- Results ---- */
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
-}
-.kpi {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px 18px;
-}
-.kpi--accent { border-left: 3px solid var(--accent); }
-.kpi--teal { border-left: 3px solid var(--teal); }
-.kpi--amber { border-left: 3px solid var(--amber); }
-.kpi--green { border-left: 3px solid var(--green); }
-.kpi--red { border-left: 3px solid var(--red); }
-.kpi__value {
-  font-family: var(--font-mono);
-  font-size: 22px; font-weight: 600;
-  color: var(--text-bright);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-.kpi__value .unit {
-  font-size: 13px; color: var(--text-dim); font-weight: 400; margin-left: 3px;
-}
-.kpi__label {
-  font-family: var(--font-mono);
-  font-size: 10px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1.2px;
-  color: var(--text-dim);
-  margin-top: 6px;
-}
-
-/* result banner */
-.result-banner {
-  display: flex; align-items: center; gap: 16px;
-  padding: 18px 22px;
-  border-radius: 10px;
-  margin-bottom: 18px;
-}
-.result-banner--ok { background: var(--green-dim); border-left: 4px solid var(--green); }
-.result-banner--warn { background: var(--amber-dim); border-left: 4px solid var(--amber); }
-.result-banner--fail { background: var(--red-dim); border-left: 4px solid var(--red); }
-.result-banner__icon {
-  width: 36px; height: 36px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono); font-size: 18px; font-weight: 700;
-  flex-shrink: 0;
-}
-.result-banner--ok .result-banner__icon { background: var(--green); color: #fff; }
-.result-banner--warn .result-banner__icon { background: var(--amber); color: #fff; }
-.result-banner--fail .result-banner__icon { background: var(--red); color: #fff; }
-.result-banner__text { font-size: 14px; line-height: 1.45; }
-.result-banner__text strong { color: var(--text-bright); }
-
-/* ---- Download toolbar ---- */
-.download-bar {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 14px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 28px;
-  position: sticky; top: 12px; z-index: 50;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-.download-bar__label {
-  font-family: var(--font-mono);
-  font-size: 11px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1.2px;
-  color: var(--text-dim);
-  margin-right: 4px;
-}
-.dl-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-family: var(--font-body); font-size: 13px; font-weight: 600;
-  padding: 9px 16px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  transition: all 0.15s ease;
-}
-.dl-btn:hover { border-color: var(--accent); color: var(--accent); }
-.dl-btn:active { transform: scale(0.97); }
-.dl-btn svg { width: 16px; height: 16px; }
-.dl-btn--pdf { border-color: rgba(220,38,38,0.3); color: var(--red); }
-.dl-btn--pdf:hover { background: var(--red-dim); border-color: var(--red); }
-.dl-btn--word { border-color: var(--info-border); color: var(--brand-blue); }
-.dl-btn--word:hover { background: var(--info-bg); border-color: var(--brand-blue); }
-.dl-btn--excel { border-color: rgba(5,150,105,0.3); color: var(--green); }
-.dl-btn--excel:hover { background: var(--green-dim); border-color: var(--green); }
-:root[data-theme="dark"] .dl-btn--word { color: var(--text-link); }
-
-/* ---- Print-only report ---- */
-.report-only { display: none; }
-@media print {
-  .download-bar, .chart-wrap, .tabs, .tab-panel { display: none !important; }
-  body { background: #fff; color: #000; }
-}
-
-/* ---- Breakdown table ---- */
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.breakdown th {
-  font-family: var(--font-mono);
-  font-size: 10px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1px;
-  color: var(--text-dim);
-  text-align: left;
-  padding: 8px 12px;
-  border-bottom: 2px solid var(--border-bright);
-}
-.breakdown th.num, .breakdown td.num { text-align: right; }
-.breakdown td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-}
-.breakdown td.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.breakdown tr:last-child td { border-bottom: none; }
-.breakdown tr.total td {
-  font-weight: 700;
-  background: var(--accent-dim);
-  color: var(--text-bright);
-}
-.breakdown tr.subtotal td {
-  font-weight: 600;
-  background: var(--surface-2);
-}
-
-/* ---- Pipe material recommendation ---- */
-.mat-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  background: var(--surface-2);
-}
-.mat-card__head {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 8px;
-}
-.mat-card__name { font-weight: 600; font-size: 14px; color: var(--text-bright); }
-.mat-card__rating {
-  font-family: var(--font-mono);
-  font-size: 11px; font-weight: 600;
-  padding: 3px 8px; border-radius: 4px;
-}
-.mat-card__rating--rec { background: var(--green-dim); color: var(--green); }
-.mat-card__rating--ok { background: var(--slate-dim); color: var(--slate); }
-.mat-card__rating--caution { background: var(--amber-dim); color: var(--amber); }
-.mat-card__body { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
-.mat-card__body strong { color: var(--text); }
-
-/* ---- Chart ---- */
-.chart-wrap {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  position: relative;
-}
-.chart-wrap canvas { max-height: 380px; }
-.chart-wrap__title {
-  font-family: var(--font-mono);
-  font-size: 11px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1.2px;
-  color: var(--text-dim);
-  margin-bottom: 12px;
-}
-
-/* ---- Callout ---- */
-.callout {
-  padding: 14px 18px;
-  border-radius: 8px;
-  border-left: 4px solid var(--accent);
-  background: var(--accent-dim);
-  font-size: 13px; line-height: 1.55;
-  margin-top: 16px;
-}
-.callout strong { color: var(--text-bright); }
-.callout--warn { border-color: var(--amber); background: var(--amber-dim); }
-.callout--danger { border-color: var(--red); background: var(--red-dim); }
-
-/* ---- Tabs ---- */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
-.tab {
-  font-family: var(--font-body); font-size: 13px; font-weight: 500;
-  padding: 10px 16px;
-  background: none; border: none; cursor: pointer;
-  color: var(--text-dim);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-
-/* ---- Button ---- */
-.btn {
-  font-family: var(--font-body); font-size: 14px; font-weight: 500;
-  padding: 10px 18px; border-radius: var(--radius-md); cursor: pointer;
-  border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary);
-  transition: all var(--transition-fast);
-}
-.btn:hover { background: var(--primary-active); border-color: var(--primary-active); }
-.btn--ghost { background: transparent; color: var(--ink); border: 1px solid var(--hairline-strong); }
-.btn--ghost:hover { background: var(--surface-strong); border-color: var(--muted); }
-
-/* ---- Pipe schedule table ---- */
-.sched-table {
-  width: 100%; border-collapse: collapse; font-size: 12px;
-}
-.sched-table th {
-  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.8px;
-  color: var(--text-dim); text-align: left;
-  padding: 8px 10px; border-bottom: 1px solid var(--border-bright);
-  white-space: nowrap;
-}
-.sched-table td {
-  padding: 8px 10px; border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-}
-.sched-table tr.highlight td { background: var(--accent-dim); font-weight: 600; }
-.sched-table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
-
-footer { padding: 40px 0 60px; text-align: center; color: var(--text-dim); font-size: 12px; }
-footer code { font-family: var(--font-mono); font-size: 11px; }
-
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-</style>
+  <script src="assets/js/meptech_logo_data.js"></script>
+  <script src="assets/js/export_utils.js"></script>
 </head>
 <body>
-
-<a href="#main-calculator" class="skip-link">Skip to calculator</a>
 
 <!-- MEPTech Consultant Nav Bar -->
 <nav class="mep-nav">
@@ -517,7 +105,7 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
   </div>
 </div>
 
-<main class="container" id="main-calculator">
+<main class="container">
 
   <!-- ============ SECTION 1: DESIGN FLOW ============ -->
   <section class="section" id="sec-flow">
@@ -530,7 +118,7 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
         <div>
           <div class="field">
             <div class="field__label"><span class="field__label-text">Design flow rate</span><span class="field__unit">m&sup3;/hr</span></div>
-            <input class="input" type="number" id="designFlow" value="25" min="0.1" step="0.5" style="font-size:20px;font-weight:600;">
+            <input class="input" type="number" id="designFlow" value="25" min="0.1" step="0.5">
             <div class="field__hint">Enter the required pump capacity directly. This is the flow the pump must deliver at the operating point &mdash; the peak or design demand for your system.</div>
           </div>
           <div class="field">
@@ -548,10 +136,10 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
           </div>
         </div>
         <div>
-          <div style="font-family:var(--font-mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:10px;">Operating Flow</div>
-          <div style="font-family:var(--font-mono);font-size:42px;font-weight:700;color:var(--text-bright);line-height:1;" id="flowResult">25.0</div>
-          <div style="font-size:14px;color:var(--text-dim);margin-top:4px;">m&sup3;/hr design capacity</div>
-          <div class="callout" style="margin-top:16px;">
+          <div class="p-pump_head_calculator_html-s1">Operating Flow</div>
+          <div id="flowResult">25.0</div>
+          <div class="p-pump_head_calculator_html-s2">m&sup3;/hr design capacity</div>
+          <div class="callout mt-16">
             <strong>Tip:</strong> If you don't yet know the design flow, estimate it from your building's daily demand and a peak factor: Design Flow (m&sup3;/hr) = Daily Demand (L) &divide; Operating Hours &times; Peak Factor &divide; 1000. For example, 480 people &times; 135 L/day &divide; 24 hr &times; 2.5 &divide; 1000 = 6.75 m&sup3;/hr.
           </div>
         </div>
@@ -742,9 +330,9 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
     </div>
     <div class="grid-2">
       <div class="card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:14px;">Suction Side Fittings</div>
+        <div class="p-pump_head_calculator_html-s3">Suction Side Fittings</div>
         <div id="sucFittings"></div>
-        <div class="grid-2" style="margin-top:14px;">
+        <div class="grid-2 p-pump_head_calculator_html-s4">
           <div class="kpi kpi--accent">
             <div class="kpi__value" id="sucKtotal">0.0</div>
             <div class="kpi__label">&Sigma;K (suction)</div>
@@ -756,9 +344,9 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
         </div>
       </div>
       <div class="card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--teal);margin-bottom:14px;">Discharge Side Fittings</div>
+        <div class="p-pump_head_calculator_html-s5">Discharge Side Fittings</div>
         <div id="disFittings"></div>
-        <div class="grid-2" style="margin-top:14px;">
+        <div class="grid-2 p-pump_head_calculator_html-s6">
           <div class="kpi kpi--teal">
             <div class="kpi__value" id="disKtotal">0.0</div>
             <div class="kpi__label">&Sigma;K (discharge)</div>
@@ -781,9 +369,9 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
     <div class="card card--hero">
       <div class="grid-2">
         <div>
-          <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:8px;">Total Dynamic Head</div>
-          <div style="font-family:var(--font-mono);font-size:42px;font-weight:700;color:var(--text-bright);line-height:1;" id="tdhResult">57.4</div>
-          <div style="font-size:14px;color:var(--text-dim);margin-top:4px;">meters of water column</div>
+          <div class="p-pump_head_calculator_html-s7">Total Dynamic Head</div>
+          <div id="tdhResult">57.4</div>
+          <div class="p-pump_head_calculator_html-s8">meters of water column</div>
         </div>
         <div class="kpi-row">
           <div class="kpi kpi--accent">
@@ -797,14 +385,14 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
         </div>
       </div>
 
-      <table class="breakdown" style="margin-top:22px;">
+      <table class="breakdown p-pump_head_calculator_html-s9">
         <thead>
           <tr><th>Head Component</th><th class="num">Method</th><th class="num">Value (m)</th></tr>
         </thead>
         <tbody id="headBreakdown"></tbody>
       </table>
 
-      <div class="grid-2" style="margin-top:18px;">
+      <div class="grid-2 p-pump_head_calculator_html-s10">
         <div class="field">
           <div class="field__label"><span class="field__label-text">Pump efficiency</span><span class="field__unit">%</span></div>
           <input class="input" type="number" id="pumpEff" value="65" min="20" max="95" step="1">
@@ -825,17 +413,17 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
     </div>
     <div class="grid-2">
       <div class="card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:14px;">NPSH Available (system side)</div>
+        <div class="p-pump_head_calculator_html-s11">NPSH Available (system side)</div>
         <table class="breakdown">
           <tbody id="npshBreakdown"></tbody>
         </table>
-        <div class="kpi kpi--accent" style="margin-top:14px;">
+        <div class="kpi kpi--accent p-pump_head_calculator_html-s12">
           <div class="kpi__value" id="npshaResult">10.3 <span class="unit">m</span></div>
           <div class="kpi__label">NPSH Available</div>
         </div>
       </div>
       <div class="card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--teal);margin-bottom:14px;">NPSH Required (from pump curve)</div>
+        <div class="p-pump_head_calculator_html-s13">NPSH Required (from pump curve)</div>
         <div class="field">
           <div class="field__label"><span class="field__label-text">NPSHr at design flow (from pump catalogue)</span><span class="field__unit">m</span></div>
           <input class="input" type="number" id="npshr" value="3.5" step="0.1">
@@ -879,15 +467,15 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
       <h2 class="section__title">Pipe Material Recommendation</h2>
     </div>
     <div class="grid-2" id="materialGrid"></div>
-    <div class="grid-2" style="margin-top:18px;">
+    <div class="grid-2 p-pump_head_calculator_html-s14">
       <div class="card--recessed card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:10px;">Recommended Pipe Schedule (Steel)</div>
+        <div class="p-pump_head_calculator_html-s15">Recommended Pipe Schedule (Steel)</div>
         <div class="sched-table-wrap">
           <table class="sched-table" id="schedTable"></table>
         </div>
       </div>
       <div class="card--recessed card">
-        <div style="font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:10px;">Velocity & Sizing Guidelines</div>
+        <div class="p-pump_head_calculator_html-s16">Velocity & Sizing Guidelines</div>
         <table class="breakdown">
           <thead><tr><th>Pipe Location</th><th class="num">Rec. Velocity</th><th class="num">Max</th></tr></thead>
           <tbody>
@@ -897,7 +485,7 @@ footer code { font-family: var(--font-mono); font-size: 11px; }
             <tr><td>Service / distribution</td><td class="num">0.9&ndash;1.8 m/s</td><td class="num">2.4 m/s</td></tr>
           </tbody>
         </table>
-        <div class="callout callout--warn" style="margin-top:12px;"><strong>Rule of thumb:</strong> Keep suction velocity below 1.2 m/s to limit NPSHr and avoid cavitation. Higher discharge velocities save pipe cost but increase friction head and pumping energy.</div>
+        <div class="callout callout--warn p-pump_head_calculator_html-s17"><strong>Rule of thumb:</strong> Keep suction velocity below 1.2 m/s to limit NPSHr and avoid cavitation. Higher discharge velocities save pipe cost but increase friction head and pumping energy.</div>
       </div>
     </div>
   </section>
@@ -1235,7 +823,7 @@ function updateCharts(head, suc, dis, npsha) {
     bepLine.push(null);
   }
 
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const isDark = false;
   const textColor = isDark ? '#94a3b8' : '#64748b';
   const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
   const fontFamily = "'IBM Plex Sans', sans-serif";
@@ -1262,7 +850,7 @@ function updateCharts(head, suc, dis, npsha) {
     data: {
       labels,
       datasets: [
-        { label: 'System curve', data: sysData, borderColor: isDark ? '#38bdf8' : '#29599f',
+        { label: 'System curve', data: sysData, borderColor: isDark ? '#38bdf8' : '#0369a1',
           backgroundColor: isDark ? 'rgba(56,189,248,0.1)' : 'rgba(3,105,161,0.1)', fill: true, tension: 0.2, pointRadius: 0, borderWidth: 2.5 },
         { label: 'Estimated pump curve', data: pumpData, borderColor: isDark ? '#fbbf24' : '#d97706',
           backgroundColor: 'transparent', tension: 0.2, pointRadius: 0, borderWidth: 2.5, borderDash: [6,4] },
@@ -1574,7 +1162,7 @@ function pdfTable(doc, x, y, w, headText, rows, headColor, col2W) {
 
     // Total row highlighting
     if (isTotalRow) {
-      doc.setFillColor(243, 246, 250);
+      doc.setFillColor(219, 234, 254);
       doc.rect(x, y, w, rowH, 'F');
       doc.setFont('helvetica', 'bold');
     } else {
@@ -1602,394 +1190,183 @@ function pdfTable(doc, x, y, w, headText, rows, headColor, col2W) {
   return y + 5;
 }
 
-/* ---- Export to PDF (jsPDF native — no autoTable dependency) ---- */
+/* ---- Export Helpers (via unified ExportUtils) ---- */
+function pumpBuildSpec() {
+  const d = collectReportData();
+  return {
+    title: 'Pump Head Calculation Report',
+    subtitle: 'Darcy-Weisbach, Hazen-Williams & NPSH Analysis',
+    kpis: [
+      { label: 'Design Flow', value: fmt(d.flow.designFlow, 1) + ' m3/hr' },
+      { label: 'TDH', value: fmt(d.tdh, 1) + ' m' },
+      { label: 'Motor Power', value: fmt(d.power.motor, 2) + ' kW' },
+      { label: 'NPSHa', value: fmt(d.npsh.npsha, 2) + ' m' }
+    ],
+    sections: [
+      { heading: '1. Design Flow Rate', head: [['Parameter', 'Value']], body: [
+        ['Design flow', fmt(d.flow.designFlow, 2) + ' m3/hr'],
+        ['Equivalent', fmt(d.flow.lps, 2) + ' L/s | ' + fmt(d.flow.gpm, 1) + ' GPM']
+      ]},
+      { heading: '2. Static Head & Layout', head: [['Parameter', 'Value']], body: [
+        ['Static suction head', fmt(d.static.staticSuction, 2) + ' m'],
+        ['Static discharge head', fmt(d.static.staticDischarge, 2) + ' m'],
+        ['Residual / delivery pressure', fmt(d.static.residual, 2) + ' m'],
+        ['Suction liquid level above pump', fmt(d.static.suctionLiquidLevel, 2) + ' m'],
+        ['Vapor pressure of water', fmt(d.static.vaporPressure, 3) + ' m (abs)'],
+        ['Site altitude', fmt(d.static.altitude, 0) + ' m AMSL'],
+        ['Atmospheric pressure head', fmt(d.static.atmHead, 3) + ' m']
+      ]},
+      { heading: '3. Suction Pipe', head: [['Parameter', 'Value']], body: [
+        ['Nominal diameter', d.suction.dn + ' mm'],
+        ['Inside diameter', fmt(d.suction.id, 1) + ' mm'],
+        ['Length', fmt(d.suction.length, 1) + ' m'],
+        ['Material', d.suction.material],
+        ['Roughness (e)', fmt(d.suction.roughness, 4) + ' mm'],
+        ['Hazen-Williams C', fmt(d.suction.cFactor, 0)],
+        ['Velocity', fmt(d.suction.velocity, 2) + ' m/s'],
+        ['Reynolds number', fmt(d.suction.reynolds, 0)],
+        ['Friction factor (f)', fmt(d.suction.frictionFactor, 5)],
+        ['Friction loss (Darcy)', fmt(d.suction.hfDarcy, 3) + ' m'],
+        ['Friction loss (Hazen-Williams)', fmt(d.suction.hfHW, 3) + ' m'],
+        ['Minor loss coeff (Sum K)', fmt(d.suction.kSum, 2)],
+        ['Minor head loss', fmt(d.suction.minorLoss, 3) + ' m']
+      ]},
+      { heading: '4. Discharge Pipe', head: [['Parameter', 'Value']], body: [
+        ['Nominal diameter', d.discharge.dn + ' mm'],
+        ['Inside diameter', fmt(d.discharge.id, 1) + ' mm'],
+        ['Length', fmt(d.discharge.length, 1) + ' m'],
+        ['Material', d.discharge.material],
+        ['Roughness (e)', fmt(d.discharge.roughness, 4) + ' mm'],
+        ['Hazen-Williams C', fmt(d.discharge.cFactor, 0)],
+        ['Velocity', fmt(d.discharge.velocity, 2) + ' m/s'],
+        ['Reynolds number', fmt(d.discharge.reynolds, 0)],
+        ['Friction factor (f)', fmt(d.discharge.frictionFactor, 5)],
+        ['Friction loss (Darcy)', fmt(d.discharge.hfDarcy, 3) + ' m'],
+        ['Friction loss (Hazen-Williams)', fmt(d.discharge.hfHW, 3) + ' m'],
+        ['Minor loss coeff (Sum K)', fmt(d.discharge.kSum, 2)],
+        ['Minor head loss', fmt(d.discharge.minorLoss, 3) + ' m']
+      ]},
+      { heading: '5. Total Dynamic Head Breakdown', head: [['Head Component', 'Head (m)']],
+        body: d.headBreakdown.map(r => [r[0], r[1] + ' m']) },
+      { heading: '6. Pump Power Sizing', head: [['Parameter', 'Value']], body: [
+        ['Hydraulic power', fmt(d.power.hydraulic, 2) + ' kW'],
+        ['Pump efficiency', fmt(d.power.pumpEff, 0) + ' %'],
+        ['Shaft power', fmt(d.power.shaft, 2) + ' kW'],
+        ['Motor efficiency', fmt(d.power.motorEff, 0) + ' %'],
+        ['Motor power (with 1.25x SF)', fmt(d.power.motor, 2) + ' kW']
+      ]},
+      { heading: '7. NPSH Analysis', head: [['Parameter', 'Value']], body: [
+        ['Atmospheric pressure head', fmt(d.npsh.atm, 3) + ' m'],
+        ['(-) Vapour pressure', fmt(d.npsh.vaporPressure, 3) + ' m'],
+        ['(+) Static suction head', fmt(d.npsh.suctionLevel, 3) + ' m'],
+        ['(-) Suction friction + minor', fmt(d.npsh.suctionLoss, 3) + ' m'],
+        ['NPSH Available (NPSHa)', fmt(d.npsh.npsha, 3) + ' m'],
+        ['NPSH Required (NPSHr)', fmt(d.npsh.npshr, 2) + ' m'],
+        ['Safety margin', fmt(d.npsh.margin, 2) + ' m'],
+        ['NPSHr + margin', fmt(d.npsh.required, 2) + ' m'],
+        ['Ratio NPSHa / NPSHr', fmt(d.npsh.ratio, 2) + 'x'],
+        ['Status', d.npsh.status]
+      ]}
+    ],
+    disclaimer: 'Preliminary sizing - verify with manufacturer pump curves and a qualified MEP consultant before procurement.'
+  };
+}
+
 function exportPDF() {
-  const d = collectReportData();
-  const { jsPDF } = window.jspdf;
-  if (!jsPDF) { alert('PDF library failed to load. Check your internet connection.'); return; }
-  const doc = new jsPDF('p', 'mm', 'a4');
-  const pw = 210, ph = 297, margin = 15;
-  const tableW = pw - margin * 2;
-  const col2W = 50;
-  let y = 20;
-
-  // Title
-  doc.setFontSize(18);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(41, 89, 159);
-  doc.text('Pump Head Calculation Report', margin, y);
-  y += 6;
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(120, 120, 120);
-  doc.text('Generated: ' + d.date, margin, y);
-  y += 7;
-  doc.setTextColor(0, 0, 0);
-
-  // Section 1: Design Flow
-  y = pdfTable(doc, margin, y, tableW, 'Design Flow Rate', [
-    ['Design flow', fmt(d.flow.designFlow, 2) + ' m3/hr'],
-    ['Equivalent', fmt(d.flow.lps, 2) + ' L/s  |  ' + fmt(d.flow.gpm, 1) + ' GPM'],
-  ], [3, 105, 161], col2W);
-
-  // Section 2: Static Head & Layout
-  y = pdfTable(doc, margin, y, tableW, 'Static Head & Layout', [
-    ['Static suction head', fmt(d.static.staticSuction, 2) + ' m'],
-    ['Static discharge head', fmt(d.static.staticDischarge, 2) + ' m'],
-    ['Residual / delivery pressure', fmt(d.static.residual, 2) + ' m'],
-    ['Suction liquid level above pump', fmt(d.static.suctionLiquidLevel, 2) + ' m'],
-    ['Vapor pressure of water', fmt(d.static.vaporPressure, 3) + ' m (abs)'],
-    ['Site altitude', fmt(d.static.altitude, 0) + ' m AMSL'],
-    ['Atmospheric pressure head', fmt(d.static.atmHead, 3) + ' m'],
-  ], [3, 105, 161], col2W);
-
-  // Section 3: Suction Pipe
-  y = pdfTable(doc, margin, y, tableW, 'Suction Pipe', [
-    ['Nominal diameter', d.suction.dn + ' mm'],
-    ['Inside diameter', fmt(d.suction.id, 1) + ' mm'],
-    ['Length', fmt(d.suction.length, 1) + ' m'],
-    ['Material', d.suction.material],
-    ['Roughness (e)', fmt(d.suction.roughness, 4) + ' mm'],
-    ['Hazen-Williams C', fmt(d.suction.cFactor, 0)],
-    ['Velocity', fmt(d.suction.velocity, 2) + ' m/s'],
-    ['Reynolds number', fmt(d.suction.reynolds, 0)],
-    ['Friction factor (f)', fmt(d.suction.frictionFactor, 5)],
-    ['Friction loss (Darcy)', fmt(d.suction.hfDarcy, 3) + ' m'],
-    ['Friction loss (Hazen-Williams)', fmt(d.suction.hfHW, 3) + ' m'],
-    ['Minor loss coeff (Sigma K)', fmt(d.suction.kSum, 2)],
-    ['Minor head loss', fmt(d.suction.minorLoss, 3) + ' m'],
-  ], [13, 148, 136], col2W);
-
-  // Section 4: Discharge Pipe
-  y = pdfTable(doc, margin, y, tableW, 'Discharge Pipe', [
-    ['Nominal diameter', d.discharge.dn + ' mm'],
-    ['Inside diameter', fmt(d.discharge.id, 1) + ' mm'],
-    ['Length', fmt(d.discharge.length, 1) + ' m'],
-    ['Material', d.discharge.material],
-    ['Roughness (e)', fmt(d.discharge.roughness, 4) + ' mm'],
-    ['Hazen-Williams C', fmt(d.discharge.cFactor, 0)],
-    ['Velocity', fmt(d.discharge.velocity, 2) + ' m/s'],
-    ['Reynolds number', fmt(d.discharge.reynolds, 0)],
-    ['Friction factor (f)', fmt(d.discharge.frictionFactor, 5)],
-    ['Friction loss (Darcy)', fmt(d.discharge.hfDarcy, 3) + ' m'],
-    ['Friction loss (Hazen-Williams)', fmt(d.discharge.hfHW, 3) + ' m'],
-    ['Minor loss coeff (Sigma K)', fmt(d.discharge.kSum, 2)],
-    ['Minor head loss', fmt(d.discharge.minorLoss, 3) + ' m'],
-  ], [13, 148, 136], col2W);
-
-  // Section 5: TDH Breakdown
-  y = pdfTable(doc, margin, y, tableW, 'Total Dynamic Head Breakdown',
-    d.headBreakdown.map(r => [r[0], r[1] + ' m']),
-    [3, 105, 161], col2W);
-
-  // Section 6: Power
-  y = pdfTable(doc, margin, y, tableW, 'Pump Power Sizing', [
-    ['Hydraulic power', fmt(d.power.hydraulic, 2) + ' kW'],
-    ['Pump efficiency', fmt(d.power.pumpEff, 0) + ' %'],
-    ['Shaft power', fmt(d.power.shaft, 2) + ' kW'],
-    ['Motor efficiency', fmt(d.power.motorEff, 0) + ' %'],
-    ['Motor power (with 1.25x SF)', fmt(d.power.motor, 2) + ' kW'],
-  ], [3, 105, 161], col2W);
-
-  // Section 7: NPSH
-  y = pdfTable(doc, margin, y, tableW, 'NPSH Analysis', [
-    ['Atmospheric pressure head', fmt(d.npsh.atm, 3) + ' m'],
-    ['(-) Vapour pressure', fmt(d.npsh.vaporPressure, 3) + ' m'],
-    ['(+) Static suction head', fmt(d.npsh.suctionLevel, 3) + ' m'],
-    ['(-) Suction friction + minor', fmt(d.npsh.suctionLoss, 3) + ' m'],
-    ['NPSH Available (NPSHa)', fmt(d.npsh.npsha, 3) + ' m'],
-    ['NPSH Required (NPSHr)', fmt(d.npsh.npshr, 2) + ' m'],
-    ['Safety margin', fmt(d.npsh.margin, 2) + ' m'],
-    ['NPSHr + margin', fmt(d.npsh.required, 2) + ' m'],
-    ['Ratio NPSHa/NPSHr', fmt(d.npsh.ratio, 2) + 'x'],
-    ['Status', d.npsh.status],
-  ], [217, 119, 6], col2W);
-
-  // Footer on all pages
-  const pageCount = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(7);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(150, 150, 150);
-    doc.text('Pump Head Calculator | Preliminary sizing - verify with manufacturer pump curves', margin, ph - 8);
-    doc.text('Page ' + i + ' / ' + pageCount, pw - margin - 15, ph - 8);
-  }
-
-  doc.save('Pump_Head_Report.pdf');
+  ExportUtils.exportPDF(Object.assign({ filename: 'Pump_Head_Report.pdf' }, pumpBuildSpec()));
 }
 
-/* ---- Export to Word (.doc) ---- */
 function exportWord() {
-  const d = collectReportData();
-  const f = (v, dec = 2) => fmt(v, dec);
-
-  let html = `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-<head><meta charset="utf-8"><title>Pump Head Report</title>
-<style>
-  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #12294a; }
-  h1 { font-size: 20pt; color: #29599f; margin-bottom: 2pt; }
-  .meta { font-size: 9pt; color: #64748b; margin-bottom: 16pt; }
-  h2 { font-size: 13pt; color: #29599f; border-bottom: 2px solid #29599f; padding-bottom: 3pt; margin-top: 18pt; }
-  h2.teal { color: #0d9488; border-color: #0d9488; }
-  h2.amber { color: #d97706; border-color: #d97706; }
-  table { border-collapse: collapse; width: 100%; margin-top: 6pt; }
-  th { background: #29599f; color: #fff; font-size: 9pt; padding: 5pt 8pt; text-align: left; border: 1px solid #bbb; }
-  td { padding: 4pt 8pt; border: 1px solid #ddd; font-size: 10pt; }
-  td.val { text-align: right; font-family: 'Courier New', monospace; }
-  tr.total td { font-weight: bold; background: #e8eef6; }
-  tr.total-row td { font-weight: bold; background: #e0f2fe; font-size: 11pt; }
-  .status-ok { color: #059669; font-weight: bold; }
-  .status-warn { color: #d97706; font-weight: bold; }
-  .status-fail { color: #dc2626; font-weight: bold; }
-  .summary-box { background: #f3f6fa; border: 1px solid #29599f; border-radius: 6px; padding: 10pt 14pt; margin: 10pt 0; }
-  .summary-box .big { font-size: 22pt; font-weight: bold; color: #29599f; }
-  .footer { margin-top: 24pt; font-size: 8pt; color: #94a3b8; border-top: 1px solid #ddd; padding-top: 6pt; }
-</style></head><body>`;
-
-  html += `<h1>Pump Head Calculation Report</h1>
-    <div class="meta">Generated: ${d.date}</div>
-
-    <div class="summary-box">
-      <strong>Design Flow:</strong> <span class="big">${f(d.flow.designFlow,1)}</span> m3/hr
-      &nbsp;|&nbsp; ${f(d.flow.lps,2)} L/s &nbsp;|&nbsp; ${f(d.flow.gpm,1)} GPM<br>
-      <strong>Total Dynamic Head:</strong> <span class="big">${f(d.tdh,1)}</span> m
-      &nbsp;|&nbsp; <strong>Motor Power:</strong> ${f(d.power.motor,2)} kW
-      &nbsp;|&nbsp; <strong>NPSHa:</strong> ${f(d.npsh.npsha,2)} m
-    </div>
-
-    <h2>1. Design Flow Rate</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Design flow rate</td><td class="val">${f(d.flow.designFlow,2)} m3/hr</td></tr>
-    <tr><td>Equivalent (L/s)</td><td class="val">${f(d.flow.lps,2)} L/s</td></tr>
-    <tr><td>Equivalent (GPM)</td><td class="val">${f(d.flow.gpm,1)} GPM</td></tr>
-    </table>
-
-    <h2>2. Static Head & Layout</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Static suction head</td><td class="val">${f(d.static.staticSuction,2)} m</td></tr>
-    <tr><td>Static discharge head</td><td class="val">${f(d.static.staticDischarge,2)} m</td></tr>
-    <tr><td>Residual / delivery pressure</td><td class="val">${f(d.static.residual,2)} m</td></tr>
-    <tr><td>Suction liquid level above pump</td><td class="val">${f(d.static.suctionLiquidLevel,2)} m</td></tr>
-    <tr><td>Vapor pressure of water</td><td class="val">${f(d.static.vaporPressure,3)} m (abs)</td></tr>
-    <tr><td>Site altitude</td><td class="val">${f(d.static.altitude,0)} m AMSL</td></tr>
-    <tr><td>Atmospheric pressure head</td><td class="val">${f(d.static.atmHead,3)} m</td></tr>
-    </table>
-
-    <h2 class="teal">3. Suction Pipe</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Nominal diameter</td><td class="val">${d.suction.dn} mm</td></tr>
-    <tr><td>Inside diameter</td><td class="val">${f(d.suction.id,1)} mm</td></tr>
-    <tr><td>Length</td><td class="val">${f(d.suction.length,1)} m</td></tr>
-    <tr><td>Material</td><td>${d.suction.material}</td></tr>
-    <tr><td>Roughness</td><td class="val">${f(d.suction.roughness,4)} mm</td></tr>
-    <tr><td>Hazen-Williams C</td><td class="val">${f(d.suction.cFactor,0)}</td></tr>
-    <tr><td>Velocity</td><td class="val">${f(d.suction.velocity,2)} m/s</td></tr>
-    <tr><td>Reynolds number</td><td class="val">${f(d.suction.reynolds,0)}</td></tr>
-    <tr><td>Friction factor (f)</td><td class="val">${f(d.suction.frictionFactor,5)}</td></tr>
-    <tr><td>Friction loss (Darcy)</td><td class="val">${f(d.suction.hfDarcy,3)} m</td></tr>
-    <tr><td>Friction loss (Hazen-Williams)</td><td class="val">${f(d.suction.hfHW,3)} m</td></tr>
-    <tr><td>Minor loss coeff (Sum K)</td><td class="val">${f(d.suction.kSum,2)}</td></tr>
-    <tr><td>Minor head loss</td><td class="val">${f(d.suction.minorLoss,3)} m</td></tr>
-    </table>
-
-    <h2 class="teal">4. Discharge Pipe</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Nominal diameter</td><td class="val">${d.discharge.dn} mm</td></tr>
-    <tr><td>Inside diameter</td><td class="val">${f(d.discharge.id,1)} mm</td></tr>
-    <tr><td>Length</td><td class="val">${f(d.discharge.length,1)} m</td></tr>
-    <tr><td>Material</td><td>${d.discharge.material}</td></tr>
-    <tr><td>Roughness</td><td class="val">${f(d.discharge.roughness,4)} mm</td></tr>
-    <tr><td>Hazen-Williams C</td><td class="val">${f(d.discharge.cFactor,0)}</td></tr>
-    <tr><td>Velocity</td><td class="val">${f(d.discharge.velocity,2)} m/s</td></tr>
-    <tr><td>Reynolds number</td><td class="val">${f(d.discharge.reynolds,0)}</td></tr>
-    <tr><td>Friction factor (f)</td><td class="val">${f(d.discharge.frictionFactor,5)}</td></tr>
-    <tr><td>Friction loss (Darcy)</td><td class="val">${f(d.discharge.hfDarcy,3)} m</td></tr>
-    <tr><td>Friction loss (Hazen-Williams)</td><td class="val">${f(d.discharge.hfHW,3)} m</td></tr>
-    <tr><td>Minor loss coeff (Sum K)</td><td class="val">${f(d.discharge.kSum,2)}</td></tr>
-    <tr><td>Minor head loss</td><td class="val">${f(d.discharge.minorLoss,3)} m</td></tr>
-    </table>
-
-    <h2>5. Total Dynamic Head Breakdown</h2>
-    <table><tr><th>Head Component</th><th>Head (m)</th></tr>`;
-
-  d.headBreakdown.forEach((row, i) => {
-    const isTotal = i === d.headBreakdown.length - 1;
-    html += `<tr class="${isTotal ? 'total-row' : ''}"><td>${row[0]}</td><td class="val">${row[1]}</td></tr>`;
-  });
-  html += `</table>
-
-    <h2>6. Pump Power Sizing</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Hydraulic power</td><td class="val">${f(d.power.hydraulic,2)} kW</td></tr>
-    <tr><td>Pump efficiency</td><td class="val">${f(d.power.pumpEff,0)} %</td></tr>
-    <tr><td>Shaft power</td><td class="val">${f(d.power.shaft,2)} kW</td></tr>
-    <tr><td>Motor efficiency</td><td class="val">${f(d.power.motorEff,0)} %</td></tr>
-    <tr class="total"><td>Motor power (with 1.25x SF)</td><td class="val">${f(d.power.motor,2)} kW</td></tr>
-    </table>
-
-    <h2 class="amber">7. NPSH Analysis</h2>
-    <table><tr><th>Parameter</th><th>Value</th></tr>
-    <tr><td>Atmospheric pressure head</td><td class="val">${f(d.npsh.atm,3)} m</td></tr>
-    <tr><td>(-) Vapour pressure</td><td class="val">${f(d.npsh.vaporPressure,3)} m</td></tr>
-    <tr><td>(+) Static suction head</td><td class="val">${f(d.npsh.suctionLevel,3)} m</td></tr>
-    <tr><td>(-) Suction friction + minor</td><td class="val">${f(d.npsh.suctionLoss,3)} m</td></tr>
-    <tr class="total-row"><td>NPSH Available (NPSHa)</td><td class="val">${f(d.npsh.npsha,3)} m</td></tr>
-    <tr><td>NPSH Required (NPSHr)</td><td class="val">${f(d.npsh.npshr,2)} m</td></tr>
-    <tr><td>Safety margin</td><td class="val">${f(d.npsh.margin,2)} m</td></tr>
-    <tr><td>NPSHr + margin</td><td class="val">${f(d.npsh.required,2)} m</td></tr>
-    <tr><td>Ratio NPSHa / NPSHr</td><td class="val">${f(d.npsh.ratio,2)}x</td></tr>`;
-
-  const statusClass = d.npsh.status.startsWith('OK') ? 'status-ok' : (d.npsh.status.startsWith('Marginal') ? 'status-warn' : 'status-fail');
-  html += `<tr><td>Status</td><td class="${statusClass}">${d.npsh.status}</td></tr>
-    </table>
-
-    <div class="footer">Pump Head Calculator | Preliminary sizing - verify with manufacturer pump curves and a qualified MEP consultant before procurement.</div>
-    </body></html>`;
-
-  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Pump_Head_Report.doc';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  ExportUtils.exportWord(Object.assign({ filename: 'Pump_Head_Report.doc', format: 'doc' }, pumpBuildSpec()));
 }
 
-/* ---- Export to Excel (.xlsx via SheetJS) ---- */
 function exportExcel() {
   const d = collectReportData();
-  const wb = XLSX.utils.book_new();
-
-  // --- Sheet 1: Summary & Inputs ---
-  const summaryData = [
-    ['PUMP HEAD CALCULATION REPORT'],
-    ['Generated:', d.date],
-    [],
-    ['--- DESIGN FLOW ---', ''],
-    ['Design flow rate (m3/hr)', d.flow.designFlow],
-    ['Flow (L/s)', d.flow.lps],
-    ['Flow (GPM)', d.flow.gpm],
-    [],
-    ['--- STATIC HEAD & LAYOUT ---', ''],
-    ['Static suction head (m)', d.static.staticSuction],
-    ['Static discharge head (m)', d.static.staticDischarge],
-    ['Residual / delivery pressure (m)', d.static.residual],
-    ['Suction liquid level above pump (m)', d.static.suctionLiquidLevel],
-    ['Vapor pressure (m abs)', d.static.vaporPressure],
-    ['Site altitude (m AMSL)', d.static.altitude],
-    ['Atmospheric pressure head (m)', d.static.atmHead],
-    [],
-    ['--- TOTAL DYNAMIC HEAD ---', ''],
-    ['TDH (m)', d.tdh],
-    [],
-    ['--- PUMP POWER ---', ''],
-    ['Hydraulic power (kW)', d.power.hydraulic],
-    ['Pump efficiency (%)', d.power.pumpEff],
-    ['Shaft power (kW)', d.power.shaft],
-    ['Motor efficiency (%)', d.power.motorEff],
-    ['Motor power with 1.25x SF (kW)', d.power.motor],
-    [],
-    ['--- NPSH ---', ''],
-    ['NPSH Available (m)', d.npsh.npsha],
-    ['NPSH Required (m)', d.npsh.npshr],
-    ['Safety margin (m)', d.npsh.margin],
-    ['NPSHr + margin (m)', d.npsh.required],
-    ['Ratio NPSHa/NPSHr', d.npsh.ratio],
-    ['Status', d.npsh.status],
-  ];
-  const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
-  ws1['!cols'] = [{ wch: 38 }, { wch: 18 }];
-  ws1['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
-  XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
-
-  // --- Sheet 2: Suction Pipe ---
-  const sucData = [
-    ['SUCTION PIPE PARAMETERS'],
-    [],
-    ['Parameter', 'Value', 'Unit'],
-    ['Nominal diameter', d.suction.dn, 'mm'],
-    ['Inside diameter', d.suction.id, 'mm'],
-    ['Length', d.suction.length, 'm'],
-    ['Material', d.suction.material, ''],
-    ['Roughness', d.suction.roughness, 'mm'],
-    ['Hazen-Williams C', d.suction.cFactor, ''],
-    ['Velocity', d.suction.velocity, 'm/s'],
-    ['Reynolds number', d.suction.reynolds, ''],
-    ['Friction factor (f)', d.suction.frictionFactor, ''],
-    ['Friction loss (Darcy)', d.suction.hfDarcy, 'm'],
-    ['Friction loss (Hazen-Williams)', d.suction.hfHW, 'm'],
-    ['Minor loss coeff (Sum K)', d.suction.kSum, ''],
-    ['Minor head loss', d.suction.minorLoss, 'm'],
-  ];
-  const ws2 = XLSX.utils.aoa_to_sheet(sucData);
-  ws2['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 10 }];
-  ws2['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
-  XLSX.utils.book_append_sheet(wb, ws2, 'Suction Pipe');
-
-  // --- Sheet 3: Discharge Pipe ---
-  const disData = [
-    ['DISCHARGE PIPE PARAMETERS'],
-    [],
-    ['Parameter', 'Value', 'Unit'],
-    ['Nominal diameter', d.discharge.dn, 'mm'],
-    ['Inside diameter', d.discharge.id, 'mm'],
-    ['Length', d.discharge.length, 'm'],
-    ['Material', d.discharge.material, ''],
-    ['Roughness', d.discharge.roughness, 'mm'],
-    ['Hazen-Williams C', d.discharge.cFactor, ''],
-    ['Velocity', d.discharge.velocity, 'm/s'],
-    ['Reynolds number', d.discharge.reynolds, ''],
-    ['Friction factor (f)', d.discharge.frictionFactor, ''],
-    ['Friction loss (Darcy)', d.discharge.hfDarcy, 'm'],
-    ['Friction loss (Hazen-Williams)', d.discharge.hfHW, 'm'],
-    ['Minor loss coeff (Sum K)', d.discharge.kSum, ''],
-    ['Minor head loss', d.discharge.minorLoss, 'm'],
-  ];
-  const ws3 = XLSX.utils.aoa_to_sheet(disData);
-  ws3['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 10 }];
-  ws3['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }];
-  XLSX.utils.book_append_sheet(wb, ws3, 'Discharge Pipe');
-
-  // --- Sheet 4: Head Breakdown ---
-  const headData = [
-    ['TOTAL DYNAMIC HEAD BREAKDOWN'],
-    [],
-    ['Head Component', 'Head (m)'],
-  ];
-  d.headBreakdown.forEach(row => headData.push([row[0], parseFloat(row[1]) || row[1]]));
-  const ws4 = XLSX.utils.aoa_to_sheet(headData);
-  ws4['!cols'] = [{ wch: 40 }, { wch: 14 }];
-  ws4['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
-  XLSX.utils.book_append_sheet(wb, ws4, 'Head Breakdown');
-
-  // --- Sheet 5: System Curve Data ---
-  const { fixedHead, k } = systemCurve(d.flow.designFlow, computeTotalHead(computePipe('suction'), computePipe('discharge')));
-  const qMax = Math.max(d.flow.designFlow * 1.6, 20);
-  const curveData = [
-    ['PUMP & SYSTEM CURVE DATA'],
-    [],
-    ['Flow (m3/hr)', 'System Head (m)', 'Est. Pump Head (m)', 'Est. Efficiency (%)', 'Est. Power (kW)'],
-  ];
-  const designH = d.tdh;
-  for (let q = 0; q <= qMax + 0.1; q += qMax / 20) {
-    const sysH = fixedHead + k * q * q;
-    const shutoff = designH * 1.3;
-    const pumpH = Math.max(shutoff - (shutoff - designH) * Math.pow(q / d.flow.designFlow, 1.6), 0);
-    const eff = q === 0 ? 0 : Math.max(0, 70 * Math.sin(Math.PI * q / (d.flow.designFlow * 1.8)));
-    const Qm3s = q / 3600;
-    const hydP = 1000 * 9.81 * Qm3s * pumpH / 1000;
-    const power = hydP / Math.max(eff / 100, 0.3);
-    curveData.push([Math.round(q * 100) / 100, Math.round(sysH * 100) / 100, Math.round(pumpH * 100) / 100, Math.round(eff * 10) / 10, Math.round(power * 100) / 100]);
+  const safeQ = d.flow.designFlow > 0 ? d.flow.designFlow : 0;
+  const curveRows = [['Flow (m3/hr)', 'System Head (m)', 'Est. Pump Head (m)', 'Est. Efficiency (%)', 'Est. Power (kW)']];
+  if (safeQ > 0) {
+    const { fixedHead, k } = systemCurve(safeQ, computeTotalHead(computePipe('suction'), computePipe('discharge')));
+    const qMax = Math.max(safeQ * 1.6, 20);
+    const designH = d.tdh;
+    for (let q = 0; q <= qMax + 0.1; q += qMax / 20) {
+      const sysH = fixedHead + k * q * q;
+      const shutoff = designH * 1.3;
+      const pumpH = Math.max(shutoff - (shutoff - designH) * Math.pow(q / safeQ, 1.6), 0);
+      const eff = q === 0 ? 0 : Math.max(0, 70 * Math.sin(Math.PI * q / (safeQ * 1.8)));
+      const Qm3s = q / 3600;
+      const hydP = 1000 * 9.81 * Qm3s * pumpH / 1000;
+      const power = hydP / Math.max(eff / 100, 0.3);
+      curveRows.push([Math.round(q * 100) / 100, Math.round(sysH * 100) / 100, Math.round(pumpH * 100) / 100, Math.round(eff * 10) / 10, Math.round(power * 100) / 100]);
+    }
+  } else {
+    curveRows.push([0, 0, 0, 0, 0]);
   }
-  const ws5 = XLSX.utils.aoa_to_sheet(curveData);
-  ws5['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 16 }];
-  ws5['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
-  XLSX.utils.book_append_sheet(wb, ws5, 'Curve Data');
-
-  XLSX.writeFile(wb, 'Pump_Head_Report.xlsx');
+  ExportUtils.exportExcel({
+    filename: 'Pump_Head_Report.xlsx',
+    title: 'Pump Head Calculation Report',
+    subtitle: 'Darcy-Weisbach, Hazen-Williams & NPSH Analysis',
+    sheets: [
+      { name: 'Summary', title: 'Pump Head Summary & Inputs', colWidths: [38, 22], rows: [
+        ['Parameter', 'Value'],
+        ['Design flow rate (m3/hr)', d.flow.designFlow],
+        ['Flow (L/s)', d.flow.lps],
+        ['Flow (GPM)', d.flow.gpm],
+        ['Static suction head (m)', d.static.staticSuction],
+        ['Static discharge head (m)', d.static.staticDischarge],
+        ['Residual pressure (m)', d.static.residual],
+        ['Suction liquid level (m)', d.static.suctionLiquidLevel],
+        ['Vapor pressure (m abs)', d.static.vaporPressure],
+        ['Site altitude (m AMSL)', d.static.altitude],
+        ['Atmospheric head (m)', d.static.atmHead],
+        ['TDH (m)', d.tdh],
+        ['Hydraulic power (kW)', d.power.hydraulic],
+        ['Pump efficiency (%)', d.power.pumpEff],
+        ['Shaft power (kW)', d.power.shaft],
+        ['Motor efficiency (%)', d.power.motorEff],
+        ['Motor power w/ 1.25x SF (kW)', d.power.motor],
+        ['NPSHa (m)', d.npsh.npsha],
+        ['NPSHr (m)', d.npsh.npshr],
+        ['NPSH Status', d.npsh.status]
+      ]},
+      { name: 'Suction Pipe', title: 'Suction Pipe Parameters', colWidths: [32, 18, 12], rows: [
+        ['Parameter', 'Value', 'Unit'],
+        ['Nominal diameter', d.suction.dn, 'mm'],
+        ['Inside diameter', d.suction.id, 'mm'],
+        ['Length', d.suction.length, 'm'],
+        ['Material', d.suction.material, ''],
+        ['Roughness', d.suction.roughness, 'mm'],
+        ['Hazen-Williams C', d.suction.cFactor, ''],
+        ['Velocity', d.suction.velocity, 'm/s'],
+        ['Reynolds number', d.suction.reynolds, ''],
+        ['Friction factor (f)', d.suction.frictionFactor, ''],
+        ['Friction loss (Darcy)', d.suction.hfDarcy, 'm'],
+        ['Friction loss (Hazen-Williams)', d.suction.hfHW, 'm'],
+        ['Minor loss coeff (Sum K)', d.suction.kSum, ''],
+        ['Minor head loss', d.suction.minorLoss, 'm']
+      ]},
+      { name: 'Discharge Pipe', title: 'Discharge Pipe Parameters', colWidths: [32, 18, 12], rows: [
+        ['Parameter', 'Value', 'Unit'],
+        ['Nominal diameter', d.discharge.dn, 'mm'],
+        ['Inside diameter', d.discharge.id, 'mm'],
+        ['Length', d.discharge.length, 'm'],
+        ['Material', d.discharge.material, ''],
+        ['Roughness', d.discharge.roughness, 'mm'],
+        ['Hazen-Williams C', d.discharge.cFactor, ''],
+        ['Velocity', d.discharge.velocity, 'm/s'],
+        ['Reynolds number', d.discharge.reynolds, ''],
+        ['Friction factor (f)', d.discharge.frictionFactor, ''],
+        ['Friction loss (Darcy)', d.discharge.hfDarcy, 'm'],
+        ['Friction loss (Hazen-Williams)', d.discharge.hfHW, 'm'],
+        ['Minor loss coeff (Sum K)', d.discharge.kSum, ''],
+        ['Minor head loss', d.discharge.minorLoss, 'm']
+      ]},
+      { name: 'Head Breakdown', title: 'Total Dynamic Head Breakdown', colWidths: [40, 16], rows: [
+        ['Head Component', 'Head (m)'],
+        ...d.headBreakdown.map(row => [row[0], parseFloat(row[1]) || row[1]])
+      ]},
+      { name: 'Curve Data', title: 'Pump & System Curve Data', colWidths: [14, 18, 20, 18, 16], rows: curveRows }
+    ]
+  });
 }
 
 /* ---- Init ---- */
@@ -2021,5 +1398,6 @@ function init() {
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<div class="mep-print-watermark"><img src="assets/img/meptech-logo.png" alt="MEPTech"><span>MEPTech Consultant &mdash; Preliminary Engineering Calculation</span></div>
 </body>
 </html>

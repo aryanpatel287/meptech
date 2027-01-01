@@ -1,47 +1,37 @@
-# System Architecture & Technical Context
+# System Architecture & Technical Context — MEPTech Consultant
 
-## 1. Project Overview
-The **MEPTech Consultant Engineering Tools Portal** is a web-based engineering suite for preliminary MEP (mechanical, electrical, plumbing), fire fighting, water, and environmental calculations compliant with:
-- **NBCS 2026** (National Building Construction Standards — Water supply & Drainage)
-- **Indian Standards (IS)** (e.g., IS 16220:2014 for storm water sumps)
-- **CPHEEO Manuals** (water supply & sewerage)
+## 1. Deployment Targets
+- **Primary:** Netlify static CDN (case-sensitive Linux paths, Brotli/gzip compression, HTTP/2).
+- **Secondary:** Direct `file:///` offline execution & PWA offline caching via `sw.js` (`meptech-tools-v1.0`).
 
-## 2. Hard Architectural Constraints
-- **Client-Side Computation:** Zero backend, zero database, zero authentication. All calculations run strictly in the browser.
-- **Portability:** Must support both static web hosting (Vercel, Netlify, Nginx) and direct `file:///` local disk execution without CORS or build errors. All internal links must include `.html`.
-- **Vanilla Stack:** Remains vanilla HTML/JS/CSS to preserve instant offline usability.
-
-## 3. Centralized Asset Architecture (`/assets/`)
+## 2. Directory Layout
 ```
-assets/
-├── img/
-│   └── meptech-logo.png  # Shared 800×142 PNG brand logo
+/media/shared/Code/meptech/
+├── index.html                    # Portal hub (12 live tools)
+├── <12 tool HTML files>          # Case-matched with css/pages/*.css and sw.js
+├── manifest.webmanifest          # PWA manifest (#29599f theme)
+├── sw.js                         # Offline Service Worker
+├── favicon.ico
 ├── css/
-│   ├── tokens.css        # MEPTech tokens (#29599f, #ff7a00, #12294a, #f3f6fa), Inter/JetBrains fonts, radii
-│   ├── layout.css        # 64px sticky header (.mep-nav), blue hero, navy footer, back button (.mep-back)
-│   ├── components.css    # Tool cards, .tool-card--pending, .expertise-grid, orange CTAs, tabs, alerts
-│   ├── forms.css         # 42px inputs, selects, radio/toggle groups, blue focus ring, tabular-nums
-│   └── tables.css        # Responsive data tables with sticky headers, tabular numerals
-└── js/
-    └── engines/
-        └── pipe_sizing_engine.js
+│   ├── tokens.css                # MEPTech light-theme-only tokens
+│   ├── base.css / app.css / components.css / utilities.css
+│   └── pages/*.css               # 13 per-page extracted stylesheets
+├── assets/
+│   ├── img/meptech-logo.png      # 800x142 official logo
+│   ├── icons/                    # PWA icons (192x192, 512x512)
+│   ├── vendor/                   # 8 local offline JS libs (incl. exceljs.min.js)
+│   └── js/
+│       ├── meptech_logo_data.js  # Base64 PNG export logo module
+│       ├── export_utils.js       # Unified export generators + watermarks
+│       └── engines/pipe_sizing_engine.js
+├── tests/
+│   ├── export_utils.test.js      # 8/8 passing
+│   └── pipe_sizing_engine.test.js # 10/10 passing
+└── docs/
+    ├── fixes/                    # README.md + 12 per-tool export fix docs
+    └── plans/
 ```
 
-## 4. Engineering Engine Decoupling Pattern
-Calculation formulas are extracted from DOM handlers into pure functions in `/assets/js/engines/` using a dual export wrapper (`module.exports` + `window.*`) for both Node.js TDD and offline `file:///` compatibility.
-
-## 5. Active File Inventory & Routing (Case-Sensitive Lowercase Standard)
-1. `index.html` (Active MEPTech Consultant portal — 11 active tools + 1 disabled Coming Soon Fire fighting card)
-2. `nbc_2026_water_demand_calculator.html`
-3. `nbcs_2026_pipe_size_calculator.html`
-4. `nbcs_2026_drainage_calculator.html`
-5. `storm_sump_design_tool.html`
-6. `water_treatment_plant_designer.html`
-7. `water_softener_plant_designer.html`
-8. `ro_plant_sizing_calculator.html`
-9. `ai_dm_plant_platform.html`
-10. `stp_design_calculator.html`
-11. `heat_pump_sizing_tool.html`
-12. `pump-head-calculator.html`
-
-*(Archived reference only: `index-atomep.html` and `atomep_enteam_logo.png`.)*
+## 3. Unified Export API (`assets/js/export_utils.js`)
+One function per format: `exportPDF`, `exportWord`, `exportExcel`, `exportCSV`, `exportJSON`, `exportPNG`, `copyReport`.
+All exports embed MEPTech Consultant logo branding/watermarks offline from `window.MEPTECH_LOGO`.

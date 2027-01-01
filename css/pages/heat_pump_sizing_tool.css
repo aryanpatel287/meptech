@@ -1,0 +1,364 @@
+/**
+ * MEPTech Consultant — Heat Pump Sizing Tool Stylesheet
+ * Source of Truth: DESIGN.md (MEPTech Consultant Light Theme)
+ */
+
+/* ==========================================================================
+   1. Header & Container Layout
+   ========================================================================== */
+.wrap {
+  max-width: var(--page-max-width, 1200px);
+  margin: 0 auto;
+  padding: 0 var(--spacing-16, 16px) var(--spacing-48, 48px);
+}
+
+header.top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-16, 16px);
+  flex-wrap: wrap;
+  padding: var(--spacing-20, 20px) var(--spacing-24, 24px);
+  background-color: var(--color-pure-white, #ffffff);
+  border-bottom: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  margin-bottom: var(--spacing-20, 20px);
+  box-shadow: var(--shadow-sm);
+}
+
+header.top h1 {
+  margin: 0;
+  font-family: var(--font-inter);
+  font-size: var(--text-heading, 26px);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-ink, #12294a);
+  letter-spacing: -0.4px;
+}
+
+header.top .sub {
+  color: var(--color-graphite, #52627a);
+  font-size: var(--text-body, 15px);
+}
+
+/* ==========================================================================
+   2. Tab Bar & Sub-Navigation
+   ========================================================================== */
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px);
+  margin: var(--spacing-16, 16px) 0;
+}
+
+.tabbar button {
+  background-color: var(--color-pure-white, #ffffff);
+  color: var(--color-graphite, #52627a);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  padding: 8px 16px;
+  border-radius: var(--radius-buttons, 9999px);
+  cursor: pointer;
+  font-family: var(--font-inter);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
+  transition: all 0.15s ease;
+}
+
+.tabbar button:hover {
+  color: var(--color-ink, #12294a);
+  background-color: var(--color-ash-mist, #f3f6fa);
+}
+
+.tabbar button.active {
+  background-color: var(--color-ink, #12294a);
+  color: var(--color-pure-white, #ffffff);
+  border-color: var(--color-ink, #12294a);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+/* ==========================================================================
+   3. Main Grid & Form Panels
+   ========================================================================== */
+.grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: var(--spacing-20, 20px);
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-20, 20px);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel h2 {
+  margin: 0 0 var(--spacing-12, 12px);
+  font-size: var(--text-caption, 11px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-steel, #6c7d96);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.field {
+  margin-bottom: var(--spacing-12, 12px);
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-graphite, #52627a);
+  margin-bottom: var(--spacing-4, 4px);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.field .row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8px);
+}
+
+.field input, .field select {
+  width: 100%;
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  color: var(--color-ink, #12294a);
+  padding: 8px 12px;
+  border-radius: var(--radius-inputs, 8px);
+  font-size: 14px;
+  font-family: var(--font-inter);
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--color-ink, #12294a);
+  box-shadow: 0 0 0 2px rgba(23, 23, 23, 0.08);
+}
+
+.field .unit {
+  color: var(--color-steel, #6c7d96);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--color-steel, #6c7d96);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-steel, #6c7d96);
+  font-weight: var(--font-weight-semibold, 600);
+  margin: var(--spacing-16, 16px) 0 var(--spacing-8, 8px);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-soft-fog, #dde4ee);
+}
+
+/* ==========================================================================
+   4. KPIs & COP Output Cards
+   ========================================================================== */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-12, 12px);
+  margin-bottom: var(--spacing-18, 18px);
+}
+
+@media (max-width: 720px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kpi {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-16, 16px);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi .v {
+  font-size: var(--text-heading, 26px);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-ink, #12294a);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+
+.kpi .l {
+  font-size: var(--text-caption, 11px);
+  color: var(--color-steel, #6c7d96);
+  margin-top: var(--spacing-4, 4px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.kpi.heat .v { color: #ea580c; }
+.kpi.cool .v { color: #0284c7; }
+.kpi.dhw .v  { color: #059669; }
+.kpi.elec .v { color: #7c3aed; }
+
+.kpi.recommend {
+  grid-column: 1 / -1;
+  background-color: var(--color-highlight-wash, #fdf8f0);
+  border-color: var(--color-soft-fog, #dde4ee);
+}
+
+.kpi.recommend .v {
+  font-size: var(--text-subheading, 22px);
+  color: var(--color-sienna-brand, #29599f);
+}
+
+.col2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-18, 18px);
+}
+
+@media (max-width: 980px) {
+  .col2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   5. Dynamic Thermodynamic Canvas (Chartbox) — Dimensions Preserved
+   ========================================================================== */
+.chartbox {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-16, 16px);
+  height: 330px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   6. Calculation Results Table & Formulas
+   ========================================================================== */
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.results-table th, .results-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-soft-fog, #dde4ee);
+}
+
+.results-table th {
+  color: var(--color-steel, #6c7d96);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: var(--font-weight-semibold, 600);
+  background-color: var(--color-ash-mist, #f3f6fa);
+}
+
+.results-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table tr.subtotal td {
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-ink, #12294a);
+}
+
+.results-table tr.total td {
+  font-weight: var(--font-weight-semibold, 600);
+  background-color: var(--color-highlight-wash, #fdf8f0);
+  color: var(--color-ink, #12294a);
+  font-size: 14px;
+}
+
+.results-table .pos { color: #16a34a; }
+.results-table .neg { color: #dc2626; }
+
+.formula {
+  background-color: var(--color-warm-canvas, #f3f6fa);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  font-size: 12px;
+  color: var(--color-graphite, #52627a);
+  line-height: 1.6;
+  max-height: 560px;
+  overflow: auto;
+}
+
+.formula b { color: var(--color-ink, #12294a); }
+.formula code {
+  background: var(--color-ash-mist, #f3f6fa);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--color-sienna-brand, #29599f);
+  font-size: 11.5px;
+}
+.formula .hl { color: #ea580c; font-weight: 600; }
+
+.note {
+  font-size: 12px;
+  color: var(--color-graphite, #52627a);
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: var(--color-highlight-wash, #fdf8f0);
+  border-left: 3px solid var(--color-sienna-brand, #29599f);
+  border-radius: 0 var(--radius-inputs, 8px) var(--radius-inputs, 8px) 0;
+  line-height: 1.5;
+}
+
+.copybtn {
+  background-color: var(--color-pure-white, #ffffff);
+  color: var(--color-ink, #12294a);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  padding: 6px 12px;
+  border-radius: var(--radius-buttons, 9999px);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  float: right;
+  transition: all 0.15s ease;
+}
+
+.copybtn:hover {
+  background-color: var(--color-ash-mist, #f3f6fa);
+  border-color: var(--color-steel, #6c7d96);
+}
+
+.gauge {
+  height: 6px;
+  background-color: var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-full, 9999px);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.gauge > div {
+  height: 100%;
+  border-radius: var(--radius-full, 9999px);
+  transition: width 0.3s ease;
+}
+
+/* Migrated Page-Specific Inline Styles */
+.p-heat_pump_sizing_tool_html-s1 { margin-bottom: 6px; }
+.p-heat_pump_sizing_tool_html-s2 { margin-top: 18px; }

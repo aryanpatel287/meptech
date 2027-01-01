@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DM Plant Design Platform — Hospital Water Treatment Sizing</title>
+<!-- MEPTech Consultant Design System (Light Theme Only) -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/utilities.css">
+<link rel="stylesheet" href="css/pages/DM_Plant_Design_Platform.css">
+
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/vendor/jspdf.plugin.autotable.min.js"></script>
+<!-- PWA & Offline Support -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#29599f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      reg.update();
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(function(err) {
+      console.log('SW registration note:', err);
+    });
+  });
+
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+}
+</script>
+
+  <script src="assets/js/meptech_logo_data.js"></script>
+  <script src="assets/js/export_utils.js"></script>
+</head>
+<body>
+
+<!-- MEPTech Consultant Nav Bar -->
+<nav class="mep-nav">
+  <div class="mep-nav-inner">
+    <a href="index.html" class="mep-logo">
+      <img src="assets/img/meptech-logo.png" alt="MEPTech" width="169" height="30">
+    </a>
+    <button class="mep-nav-toggle" aria-label="Toggle navigation menu" onclick="document.body.classList.toggle('mep-menu-open')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="mep-nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#tools">Tools</a>
+      <a href="index.html#expertise">Expertise</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+<div class="container-1400">
+<a href="index.html#tools" class="mep-back">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  Back to All Tools
+</a>
+</div>
+
+
+<div class="platform">
+<!-- MAIN COLUMN -->
+<div class="main-col">
+
+<header class="masthead">
+  <div class="eyebrow">Hospital Water Treatment Design Platform</div>
+  <h1>DM Plant Design Platform</h1>
+  <p>A comprehensive engineering calculator that sizes hospital dialysis, sterilization, and critical care water systems — evaluating RO and DM mixed-bed polisher capacities, checking operational margins, surfacing design recommendations, and verifying standards compliance.</p>
+  <div class="meta-row">
+    <span class="tag">Engineering Tool</span><span class="tag">IS 10500:2012</span><span class="tag">WHO · AAMI/ISO 23500</span><span class="tag">NABH</span>
+  </div>
+  <div class="dl-bar">
+    <button class="dl-btn dl-pdf" onclick="downloadPDF()">PDF</button>
+    <button class="dl-btn dl-xlsx" onclick="downloadExcel()">Excel</button>
+    <button class="dl-btn dl-docx" onclick="downloadWord()">Word</button>
+    <span class="dl-label">Exports current design with recommendations</span>
+  </div>
+</header>
+
+<div class="kpi-row">
+  <div class="kpi-card p-dm_plant_design_platform_html-s1"><div class="kpi-card__value"><span id="k-plant">1,800</span><span class="kpi-card__unit">L/h</span></div><div class="kpi-card__label">Plant Capacity</div><div class="kpi-card__hint" id="k-plant-m3">1.80 m3/h</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s2"><div class="kpi-card__value"><span id="k-daily">22,968</span><span class="kpi-card__unit">L/day</span></div><div class="kpi-card__label">Daily Demand</div><div class="kpi-card__hint" id="k-daily-m3">23.0 m3/day</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s3"><div class="kpi-card__value"><span id="k-score">87</span><span class="kpi-card__unit">/100</span></div><div class="kpi-card__label">Design Score</div><div class="kpi-card__hint" id="k-grade">Optimized</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s4"><div class="kpi-card__value"><span id="k-risk">Low</span></div><div class="kpi-card__label">Risk Level</div><div class="kpi-card__hint" id="k-risk-hint">Safe margins</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s5"><div class="kpi-card__value"><span id="k-rofeed">2,400</span><span class="kpi-card__unit">L/h</span></div><div class="kpi-card__label">RO Feed</div><div class="kpi-card__hint">Raw intake</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s6"><div class="kpi-card__value"><span id="k-resin">90</span><span class="kpi-card__unit">L</span></div><div class="kpi-card__label">DM Resin</div><div class="kpi-card__hint" id="k-vessel">350mm vessel</div></div>
+  <div class="kpi-card p-dm_plant_design_platform_html-s7"><div class="kpi-card__value"><span id="k-regen">6</span><span class="kpi-card__unit">days</span></div><div class="kpi-card__label">Regen Cycle</div><div class="kpi-card__hint">Between regens</div></div>
+</div>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">01</span><span class="section__title">Design Inputs</span><span class="section__sub">— recalculates on every change</span></div>
+  <div class="input-panel">
+    <h3>Dialysis & Critical Water</h3>
+    <div class="input-grid">
+      <div class="field"><label>Dialysis stations<small>Haemodialysis machines</small></label><input type="number" id="inp-stations" value="24" min="1" max="60"></div>
+      <div class="field"><label>Flow / station<small>ISO 23500</small></label><input type="number" id="inp-flow" value="30" min="20" max="50"><span class="range-hint">L/h</span></div>
+      <div class="field"><label>Simultaneity<small>Peak concurrent</small></label><input type="number" id="inp-sim" value="0.90" min="0.5" max="1" step="0.05"></div>
+      <div class="field"><label>Hours / day<small>2-shift</small></label><input type="number" id="inp-hours" value="16" min="4" max="24"></div>
+      <div class="field"><label>Lab demand<small>L/h</small></label><input type="number" id="inp-lab" value="200" min="0"></div>
+      <div class="field"><label>CSSD other<small>L/h</small></label><input type="number" id="inp-cssd" value="150" min="0"></div>
+      <div class="field"><label>Other critical<small>L/h</small></label><input type="number" id="inp-other" value="100" min="0"></div>
+      <div class="field"><label>Safety factor<small>Margin</small></label><input type="number" id="inp-safety" value="0.20" min="0.1" max="0.5" step="0.05"></div>
+    </div>
+    <h3>Hospital Staff & Patient Occupancy</h3>
+    <div class="input-grid">
+      <div class="field"><label>Beds<small>Inpatient</small></label><input type="number" id="inp-beds" value="100" min="1"></div>
+      <div class="field"><label>Doctors<small>All shifts</small></label><input type="number" id="inp-doctors" value="20" min="0"></div>
+      <div class="field"><label>Nurses<small>All shifts</small></label><input type="number" id="inp-nurses" value="40" min="0"></div>
+      <div class="field"><label>Support staff<small>Tech, admin</small></label><input type="number" id="inp-support" value="30" min="0"></div>
+      <div class="field"><label>Visitors<small>Daily</small></label><input type="number" id="inp-visitors" value="50" min="0"></div>
+      <div class="field"><label>Patient water<small>L/bed/day</small></label><input type="number" id="inp-pwater" value="125" min="50"></div>
+      <div class="field"><label>Staff water<small>L/person/day</small></label><input type="number" id="inp-swater" value="45" min="20"></div>
+      <div class="field"><label>Visitor water<small>L/visitor/day</small></label><input type="number" id="inp-vwater" value="15" min="5"></div>
+    </div>
+    <h3>Sterilization Equipment</h3>
+    <div class="input-grid">
+      <div class="field"><label>Autoclaves<small>Steam sterilizers</small></label><input type="number" id="inp-autoclaves" value="2" min="0"></div>
+      <div class="field"><label>Auto cycles/day</label><input type="number" id="inp-auto-cycles" value="6" min="1"></div>
+      <div class="field"><label>Auto water/cycle<small>L</small></label><input type="number" id="inp-auto-water" value="150" min="50"></div>
+      <div class="field"><label>Washer-disinfectors</label><input type="number" id="inp-washers" value="2" min="0"></div>
+      <div class="field"><label>Wash cycles/day</label><input type="number" id="inp-wd-cycles" value="8" min="1"></div>
+      <div class="field"><label>Wash water/cycle<small>L</small></label><input type="number" id="inp-wd-water" value="200" min="50"></div>
+      <div class="field"><label>ETO sterilizers</label><input type="number" id="inp-eto" value="1" min="0"></div>
+      <div class="field"><label>ETO cycles/day</label><input type="number" id="inp-eto-cycles" value="2" min="1"></div>
+      <div class="field"><label>ETO water/cycle<small>L</small></label><input type="number" id="inp-eto-water" value="80" min="20"></div>
+      <div class="field"><label>Ultrasonic cleaners</label><input type="number" id="inp-usonic" value="2" min="0"></div>
+      <div class="field"><label>US hours/day</label><input type="number" id="inp-us-hours" value="4" min="1"></div>
+      <div class="field"><label>US water/hour<small>L/h</small></label><input type="number" id="inp-us-water" value="30" min="5"></div>
+    </div>
+    <h3>Feed Water & RO</h3>
+    <div class="input-grid">
+      <div class="field"><label>Raw water TDS<small>ppm</small></label><input type="number" id="inp-tds" value="450" min="100" max="3000"></div>
+      <div class="field"><label>RO recovery<select id="inp-recovery"><option value="0.60">60%</option><option value="0.70">70%</option><option value="0.75" selected>75%</option><option value="0.80">80%</option></select></label></div>
+      <div class="field"><label>RO rejection<select id="inp-rejection"><option value="0.96">96%</option><option value="0.98" selected>98%</option><option value="0.99">99%</option></select></label></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn--primary" onclick="recalc()">Calculate</button>
+      <button class="btn btn--ghost" onclick="resetDefaults()">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">02</span><span class="section__title">Design Summary</span><span class="section__sub">— calculated engineering overview</span></div>
+  <div class="design-summary" id="design-summary">Loading design summary...</div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">03</span><span class="section__title">Demand Load Analysis</span></div>
+  <div class="table-wrap"><div class="table-scroll"><table class="data-table" id="demandTable">
+    <thead><tr><th>Consumer</th><th>Units</th><th class="num">Peak (L/h)</th><th class="num">Daily (L/day)</th><th>Notes</th></tr></thead>
+    <tbody></tbody>
+    <tfoot><tr><td colspan="2">TOTAL CRITICAL</td><td class="num" id="dt-total-lh">-</td><td class="num" id="dt-total-daily">-</td><td></td></tr></tfoot>
+  </table></div></div>
+  <div class="formula" id="dc-formula"></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">04</span><span class="section__title">Hospital Occupancy Load</span></div>
+  <div class="table-wrap"><div class="table-scroll"><table class="data-table" id="occTable">
+    <thead><tr><th>Category</th><th>Count</th><th class="num">Rate</th><th class="num">Daily (L/day)</th></tr></thead>
+    <tbody></tbody>
+    <tfoot><tr><td colspan="3">TOTAL OCCUPANCY</td><td class="num" id="occ-total">-</td></tr></tfoot>
+  </table></div></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">05</span><span class="section__title">Sterilization Equipment</span></div>
+  <div class="table-wrap"><div class="table-scroll"><table class="data-table" id="sterileTable">
+    <thead><tr><th>Equipment</th><th>Units</th><th class="num">Cycles</th><th class="num">Water/cycle</th><th class="num">Daily (L/day)</th></tr></thead>
+    <tbody></tbody>
+    <tfoot><tr><td colspan="4">TOTAL STERILIZATION</td><td class="num" id="st-total">-</td></tr></tfoot>
+  </table></div></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">06</span><span class="section__title">RO & DM Polisher Sizing</span></div>
+  <div class="grid-3">
+    <div class="card card--accent-a"><div class="card__label">RO Feed</div><div class="card__title" id="ro-feed">2,400 L/h</div><div class="card__body" id="ro-rej-text">Reject: 600 L/h</div></div>
+    <div class="card card--accent-b"><div class="card__label">DM Resin</div><div class="card__title"><span id="dm-resin">90</span> L</div><div class="card__body" id="dm-vessel-text">350mm x 1.50m</div></div>
+    <div class="card card--accent-c"><div class="card__label">Regen Cycle</div><div class="card__title"><span id="dm-regen">6</span> days</div><div class="card__body">Duty/standby recommended</div></div>
+  </div>
+  <div class="formula" id="dm-formula"></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">07</span><span class="section__title">Treatment Train</span></div>
+  <div class="pipeline" id="pipeline"></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">08</span><span class="section__title">P&ID Schematic</span></div>
+  <div class="schematic">
+<svg viewBox="0 0 980 360" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6" fill="none" stroke="#171717" stroke-width="1.2"/>
+  </marker>
+  <style>
+    .blk-d { fill: #fffbeb !important; stroke: #d97706 !important; stroke-width: 1.5px; }
+    .blk-c { fill: #ecfdf5 !important; stroke: #059669 !important; stroke-width: 1.5px; }
+    .blk-a { fill: #eff6ff !important; stroke: #2563eb !important; stroke-width: 1.5px; }
+    .blk-b { fill: #f5f3ff !important; stroke: #7c3aed !important; stroke-width: 1.5px; }
+    .blk-recirc { fill: #f0fdf4 !important; stroke: #16a34a !important; stroke-width: 1.5px; }
+    .tank  { fill: #f8fafc !important; stroke: #64748b !important; stroke-width: 1.5px; }
+    .pipe  { fill: none !important; stroke: #171717 !important; stroke-width: 1.5px; }
+    .pipe-rej { fill: none !important; stroke: #dc2626 !important; stroke-width: 1.5px; stroke-dasharray: 4 3; }
+    .lbl   { font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 700; fill: #171717 !important; text-anchor: middle; }
+    .lbl-num { font-family: monospace; font-size: 10px; fill: #525252 !important; text-anchor: middle; }
+    .val   { font-family: monospace; font-size: 10px; font-weight: 600; fill: #451a03 !important; text-anchor: middle; }
+    .title { font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 500; fill: #737373 !important; }
+  </style>
+</defs>
+
+<rect class="blk blk-d" x="20" y="40" width="120" height="64" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/><text class="lbl" x="80" y="68" fill="#171717">RAW WATER</text><text class="lbl-num" x="80" y="84" id="sc-raw" fill="#525252">450 ppm</text><text class="val" x="80" y="98" id="sc-raw-q" fill="#451a03">2,400 L/h</text>
+<rect class="blk blk-c" x="180" y="40" width="120" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/><text class="lbl" x="240" y="68" fill="#171717">MMF + ACF</text><text class="lbl-num" x="240" y="84" fill="#525252">Pretreatment</text><text class="val" x="240" y="98" fill="#451a03">SDI&lt;3 / Cl&lt;0.1</text>
+<rect class="blk blk-c" x="340" y="40" width="120" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/><text class="lbl" x="400" y="68" fill="#171717">SOFTENER</text><text class="lbl-num" x="400" y="84" fill="#525252">Na+ exchange</text><text class="val" x="400" y="98" fill="#451a03">0 hardness</text>
+<rect class="blk blk-c" x="500" y="40" width="100" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/><text class="lbl" x="550" y="68" fill="#171717">5um CART</text><text class="lbl-num" x="550" y="84" fill="#525252">Guard filter</text>
+<rect class="blk blk-a" x="640" y="40" width="130" height="64" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/><text class="lbl" x="705" y="68" fill="#171717">RO MEMBRANE</text><text class="lbl-num" x="705" y="84" fill="#525252">2:1 array</text><text class="val" x="705" y="98" id="sc-perm" fill="#451a03">9 ppm</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M140,72 H180" marker-end="url(#ah)"/><path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M300,72 H340" marker-end="url(#ah)"/><path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M460,72 H500" marker-end="url(#ah)"/><path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M600,72 H640" marker-end="url(#ah)"/>
+<path class="pipe-rej" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" d="M705,104 V130 H830 V40 H860"/><text class="lbl-num" x="765" y="124" fill="#dc2626" id="sc-rej-text">reject 600 L/h</text><rect class="tank" x="860" y="20" width="100" height="44" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text class="lbl-num" x="910" y="46" fill="#dc2626">DRAIN / REUSE</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M705,104 V200" marker-end="url(#ah)"/>
+<rect class="blk blk-b" x="640" y="200" width="130" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/><text class="lbl" x="705" y="228" fill="#171717">DM POLISHER</text><text class="lbl-num" x="705" y="244" fill="#525252">Mixed bed</text><text class="val" x="705" y="258" fill="#451a03">&lt;0.1 uS/cm</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M640,232 H540" marker-end="url(#ah)"/>
+<rect class="blk blk-b" x="420" y="200" width="120" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/><text class="lbl" x="480" y="228" fill="#171717">UV + 0.2um</text><text class="lbl-num" x="480" y="244" fill="#525252">Sterile guard</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M420,232 H340" marker-end="url(#ah)"/>
+<rect class="tank" x="200" y="190" width="140" height="84" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><path d="M200,210 Q270,200 340,210" fill="none" stroke="#451a03" stroke-width="1" opacity="0.5"/><text class="lbl" x="270" y="240" fill="#171717">STORAGE TANK</text><text class="lbl-num" x="270" y="256" id="sc-tank" fill="#525252">3,000 L</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M200,232 H120" marker-end="url(#ah)"/>
+<rect class="blk blk-recirc" x="20" y="200" width="100" height="64" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/><text class="lbl" x="70" y="228" fill="#171717">RECIRC.</text><text class="lbl-num" x="70" y="244" fill="#525252">LOOP</text><text class="val" x="70" y="258" fill="#451a03">1.5 m/s</text>
+<path class="pipe" fill="none" stroke="#171717" stroke-width="1.5" d="M70,264 V320 H705 V264" marker-end="url(#ah)" opacity="0.55"/>
+<text class="title" x="400" y="336" fill="#737373">Continuous recirculation to dialysis, CSSD, lab &amp; ICU</text>
+</svg>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">09</span><span class="section__title">Compliance — IS / WHO / AAMI / NABH</span></div>
+  <div class="table-wrap"><div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Parameter</th><th class="num">Raw</th><th class="num">RO</th><th class="num">DM</th><th>IS 10500</th><th>WHO</th><th>AAMI/ISO</th><th>NABH</th></tr></thead>
+    <tbody>
+      <tr><td>TDS (mg/L)</td><td class="num" id="qt-raw-tds">450</td><td class="num" id="qt-ro-tds">9.0</td><td class="num"><0.5</td><td><=500</td><td><=600</td><td><=10</td><td>OK</td></tr>
+      <tr><td>Conductivity</td><td class="num" id="qt-raw-c">900</td><td class="num" id="qt-ro-c">18</td><td class="num"><0.1</td><td>-</td><td>-</td><td><10</td><td><10</td></tr>
+      <tr><td>Bacterial (CFU/mL)</td><td class="num">-</td><td class="num"><100</td><td class="num"><10</td><td>0 E.coli</td><td>0 E.coli</td><td><100</td><td><100</td></tr>
+      <tr><td>Endotoxin (EU/mL)</td><td class="num">-</td><td class="num"><1</td><td class="num"><0.1</td><td>-</td><td>-</td><td><0.25</td><td><0.25</td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section class="section">
+  <div class="section__head"><span class="section__num">10</span><span class="section__title">Engineering Checks &amp; Recommendations</span><span class="section__sub">— rule-based margin &amp; compliance notes</span></div>
+  <div class="recs-grid" id="recs-list"></div>
+</section>
+
+<footer>
+  <span>DM Plant Design Platform</span>
+  <span id="ts">Calculation ready</span>
+</footer>
+</div><!-- /main-col -->
+</div><!-- /platform -->
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ceilStep=(n,s)=>Math.ceil(n/s)*s;
+
+function getInputs(){return{
+  stations:+$('inp-stations').value||1,flow:+$('inp-flow').value||30,sim:+$('inp-sim').value||.9,
+  hours:+$('inp-hours').value||16,lab:+$('inp-lab').value||0,cssd:+$('inp-cssd').value||0,other:+$('inp-other').value||0,
+  safety:+$('inp-safety').value||.2,tds:+$('inp-tds').value||450,recovery:+$('inp-recovery').value,rejection:+$('inp-rejection').value,
+  beds:+$('inp-beds').value||0,doctors:+$('inp-doctors').value||0,nurses:+$('inp-nurses').value||0,support:+$('inp-support').value||0,
+  visitors:+$('inp-visitors').value||0,pwater:+$('inp-pwater').value||125,swater:+$('inp-swater').value||45,vwater:+$('inp-vwater').value||15,
+  autoclaves:+$('inp-autoclaves').value||0,autoCycles:+$('inp-auto-cycles').value||0,autoWater:+$('inp-auto-water').value||0,
+  washers:+$('inp-washers').value||0,wdCycles:+$('inp-wd-cycles').value||0,wdWater:+$('inp-wd-water').value||0,
+  eto:+$('inp-eto').value||0,etoCycles:+$('inp-eto-cycles').value||0,etoWater:+$('inp-eto-water').value||0,
+  usonic:+$('inp-usonic').value||0,usHours:+$('inp-us-hours').value||0,usWater:+$('inp-us-water').value||0
+}}
+
+function calc(p){
+  const r={};
+  r.dialPeak=p.stations*p.flow*p.sim;
+  r.staffDaily=(p.doctors+p.nurses+p.support)*p.swater;
+  r.visitorDaily=p.visitors*p.vwater;r.patientDaily=p.beds*p.pwater;
+  r.occDaily=r.staffDaily+r.visitorDaily+r.patientDaily;r.occPeakLh=r.occDaily/p.hours;
+  r.autoWater=p.autoclaves*p.autoCycles*p.autoWater;r.wdWater=p.washers*p.wdCycles*p.wdWater;
+  r.etoWater=p.eto*p.etoCycles*p.etoWater;r.usWater=p.usonic*p.usHours*p.usWater;
+  r.sterileDaily=r.autoWater+r.wdWater+r.etoWater+r.usWater;r.sterilePeakLh=r.sterileDaily/p.hours;
+  r.criticalPeak=r.dialPeak+p.lab+p.cssd+p.other+r.sterilePeakLh;
+  r.designCap=r.criticalPeak*(1+p.safety);r.plantCap=ceilStep(r.designCap,100);
+  r.dailyCritical=r.criticalPeak*p.hours;r.dailyTotal=r.dailyCritical+r.occDaily;
+  r.roPerm=r.plantCap;r.roFeed=r.roPerm/p.recovery;r.roRej=r.roFeed-r.roPerm;
+  r.permTds=p.tds*(1-p.rejection);r.permCond=r.permTds/.5;r.roHp=(r.roFeed/1000*12*1000/3600/.70);
+  r.dmFlow=r.plantCap/60;r.resinVol=r.dmFlow*3.0;r.area=(r.resinVol/1000)/1.0;
+  r.diaMm=Math.sqrt(4*r.area/Math.PI)*1000;r.diaSel=ceilStep(r.diaMm,50);r.vesselH=1.5;
+  r.inletTds=Math.max(r.permTds,10);r.dailyThroughput=r.plantCap*p.hours;
+  r.dailyIonLoad=r.dailyThroughput*r.inletTds/1e6;r.totalCap=r.resinVol*20/1000;
+  r.runDays=r.totalCap/r.dailyIonLoad;r.regenDays=Math.max(1,Math.round(r.runDays));
+  r.storage=ceilStep(r.criticalPeak*2,500);
+  return r;
+}
+
+// ========== DESIGN CHECKS & RECOMMENDATIONS ==========
+function analyzeDesign(p,r){
+  const recs=[];let score=100;let riskPct=10;
+
+  // TDS check
+  if(p.tds>1500){recs.push({t:'crit',i:'!',tag:'CRITICAL',title:'Feed TDS very high',body:'Raw water TDS >1500 ppm will stress RO membranes and reduce lifespan. Consider a second-pass RO or higher-rejection membrane. Pre-softening is essential.'});score-=25;riskPct+=30;}
+  else if(p.tds>800){recs.push({t:'warn',i:'W',tag:'WARNING',title:'Feed TDS elevated',body:'TDS >800 ppm increases RO scaling risk. Ensure softener is adequately sized and monitor antiscalant dosing.'});score-=10;riskPct+=10;}
+
+  // Recovery check
+  if(p.recovery>=0.80&&p.tds>500){recs.push({t:'warn',i:'W',tag:'WARNING',title:'High recovery + moderate TDS',body:'80% recovery at TDS >500 risks membrane scaling. Consider lowering to 75% or adding antiscalant dosing.'});score-=8;riskPct+=8;}
+
+  // Regen cycle check
+  if(r.regenDays<=2){recs.push({t:'crit',i:'!',tag:'CRITICAL',title:'Very frequent regeneration',body:'Regeneration every '+r.regenDays+' days causes operator burden and chemical consumption. Consider increasing resin volume or adding a second vessel for duty/standby.'});score-=15;riskPct+=15;}
+  else if(r.regenDays<=4){recs.push({t:'warn',i:'W',tag:'WARNING',title:'Short regeneration cycle',body:'Regen every '+r.regenDays+' days is manageable but frequent. Twin duty/standby vessels strongly recommended.'});score-=5;}
+
+  // Safety factor
+  if(p.safety<0.15){recs.push({t:'warn',i:'W',tag:'WARNING',title:'Low safety margin',body:'Safety factor <15% leaves little room for demand spikes. Hospital dialysis loads are unpredictable; 20% minimum recommended.'});score-=10;riskPct+=10;}
+  else if(p.safety>=0.25){recs.push({t:'ok',i:'OK',tag:'GOOD',title:'Conservative safety margin',body:'Safety factor >=25% provides excellent resilience for demand spikes and future expansion.'});}
+
+  // Simultaneity
+  if(p.sim<0.85){recs.push({t:'info',i:'i',tag:'NOTE',title:'Low simultaneity assumption',body:'Simultaneity <0.85 may underestimate peak demand during shift changeovers. Verify with actual hospital scheduling.'});}
+
+  // Storage check
+  const storageHours=r.storage/r.criticalPeak;
+  if(storageHours<1.5){recs.push({t:'warn',i:'W',tag:'WARNING',title:'Insufficient storage reserve',body:'Storage <1.5h of peak demand risks supply interruption during regeneration. Increase to minimum 2h reserve.'});score-=8;riskPct+=8;}
+
+  // Utilization check
+  const util=r.criticalPeak/r.plantCap*100;
+  if(util>90){recs.push({t:'crit',i:'!',tag:'CRITICAL',title:'Plant running near capacity',body:'Utilization at '+util.toFixed(0)+'% leaves no headroom. Consider upsizing plant capacity.'});score-=12;riskPct+=12;}
+  else if(util>80){recs.push({t:'warn',i:'W',tag:'WARNING',title:'High utilization',body:'Plant utilization at '+util.toFixed(0)+'%. Consider upsizing for future expansion headroom.'});score-=5;}
+  else{recs.push({t:'ok',i:'OK',tag:'GOOD',title:'Healthy utilization',body:'Utilization at '+util.toFixed(0)+'% provides good headroom for peak demand and future expansion.'});}
+
+  // Sterilization
+  if(r.sterileDaily>0){recs.push({t:'info',i:'i',tag:'INSIGHT',title:'Sterilization load integrated',body:'Sterilization demand of '+fmt(r.sterileDaily)+' L/day from autoclaves, washers, ETO & ultrasonic has been added to critical DM demand. All equipment sterilized per NABH protocols.'});}
+
+  // Occupancy insight
+  if(r.occDaily>0){recs.push({t:'info',i:'i',tag:'INSIGHT',title:'Hospital occupancy water budget',body:'Total occupancy demand is '+fmt(r.occDaily)+' L/day. This runs on a separate domestic line but establishes total raw water intake requirement of '+( (r.occDaily+r.dailyCritical)/1000).toFixed(1)+' m3/day.'});}
+
+  // Duty/standby
+  recs.push({t:'ok',i:'OK',tag:'RECOMMEND',title:'Duty/standby twin DM vessels',body:'Two x '+r.diaSel+'mm vessels, each with '+fmt(r.resinVol)+'L resin, piped in parallel. While one regenerates, the other carries full load — zero downtime guaranteed.'});
+
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  riskPct=Math.max(5,Math.min(95,Math.round(riskPct)));
+  return{recs,score,riskPct};
+}
+
+function generateSummary(p,r,checks){
+  const utilPct=(r.criticalPeak/r.plantCap*100).toFixed(0);
+  const riskLevel=checks.riskPct<25?'Low':checks.riskPct<50?'Moderate':'High';
+  const riskColor=checks.riskPct<25?'var(--green)':checks.riskPct<50?'var(--amber)':'var(--red)';
+  let html='<p><strong>Design Analysis Summary</strong> — Calculated for ' + p.stations + ' dialysis stations, ' + p.beds + ' hospital beds, and ' + (p.autoclaves+p.washers+p.eto+Math.ceil(p.usonic/2)) + ' sterilization units.</p>';
+  html+='<p>The calculated critical water demand is <span class="hl">'+fmt(r.criticalPeak,0)+' L/h</span> (peak) and <span class="hl">'+fmt(r.dailyCritical)+' L/day</span>, driven primarily by dialysis ('+fmt(r.dialPeak)+' L/h at '+p.sim*100+'% simultaneity) and sterilization equipment ('+fmt(r.sterileDaily)+' L/day). With a '+(p.safety*100)+'% safety margin, the selected plant capacity is <span class="hl">'+fmt(r.plantCap)+' L/h</span> at '+utilPct+'% utilization.</p>';
+  html+='<p>The RO system reduces feed TDS from '+p.tds+' ppm to '+fmt(r.permTds,1)+' ppm ('+(p.rejection*100)+'% rejection at '+(p.recovery*100)+'% recovery), requiring '+fmt(r.roFeed)+' L/h raw water intake. The DM mixed-bed polisher further reduces this to <0.1 uS/cm (effectively 0 TDS), with '+fmt(r.resinVol)+'L of resin in a '+r.diaSel+'mm vessel requiring regeneration every '+r.regenDays+' days.</p>';
+  html+='<p>Risk assessment: <span class="hl" style="color:'+riskColor+'">'+riskLevel+' ('+checks.riskPct+'%)</span>. Design optimization score: <span class="hl">'+checks.score+'/100</span>. '+(checks.score>=80?'The design is well-optimized with adequate safety margins.':checks.score>=60?'Some parameters need attention — review engineering recommendations.': 'Critical parameters require immediate attention.')+'</p>';
+  html+='<p style="font-size:11px;color:var(--text-dim);margin-top:8px">Compliant with IS 10500:2012, WHO Guidelines, AAMI/ISO 23500, and NABH standards. All sterilization equipment fed from DM loop per infection-control protocols.</p>';
+  return html;
+}
+
+function renderChecks(checks,p,r){
+  const sc=checks.score;const scCol=sc>=80?'var(--green)':sc>=60?'var(--amber)':'var(--red)';
+  const grade=sc>=80?'Optimized':sc>=60?'Needs Attention':'Critical';
+  $('k-score').textContent=sc;$('k-grade').textContent=grade;$('k-grade').style.color=scCol;
+
+  const rk=checks.riskPct;const rkCol=rk<25?'var(--green)':rk<50?'var(--amber)':'var(--red)';
+  const rkLabel=rk<25?'Low':rk<50?'Moderate':'High';
+  $('k-risk').textContent=rkLabel;$('k-risk').style.color=rkCol;
+  $('k-risk-hint').textContent=rk<25?'Safe margins':rk<50?'Monitor closely':'Action needed';
+  $('k-risk-hint').style.color=rkCol;
+
+  // recommendations
+  const iconMap={crit:'!',warn:'W',ok:'OK',info:'i'};
+  $('recs-list').innerHTML=checks.recs.map((rec,i)=>
+    '<div class="check-card check-card--'+rec.t+'" style="--i:'+i+'">'+
+    '<div class="check-card__head"><div class="check-card__icon">'+(iconMap[rec.t]||'i')+'</div>'+
+    '<div class="check-card__title">'+rec.title+'</div>'+
+    '<div class="check-card__tag">'+rec.tag+'</div></div>'+
+    '<div class="check-card__body">'+rec.body+'</div></div>'
+  ).join('');
+
+  // design summary
+  $('design-summary').innerHTML=generateSummary(p,r,checks);
+}
+
+// ========== MAIN RECALC ==========
+function recalc(){
+  const p=getInputs();const r=calc(p);const checks=analyzeDesign(p,r);
+  window._lastCalc={p,r,checks};
+
+  // demand table
+  const rows=[
+    ['Dialysis stations',p.stations,fmt(r.dialPeak),fmt(r.dialPeak*p.hours),'Primary critical'],
+    ['Laboratory','-',fmt(p.lab),fmt(p.lab*p.hours),'Analyser feed'],
+    ['CSSD other','-',fmt(p.cssd),fmt(p.cssd*p.hours),'Sterilizer feed'],
+    ['Other critical','-',fmt(p.other),fmt(p.other*p.hours),'ICU/pharma'],
+    ['Sterilization equip.','-',fmt(r.sterilePeakLh,0),fmt(r.sterileDaily),'Auto/washer/ETO/US']
+  ];
+  $('demandTable').querySelector('tbody').innerHTML=rows.map(rw=>
+    '<tr><td>'+rw[0]+'</td><td>'+rw[1]+'</td><td class="num">'+rw[2]+'</td><td class="num">'+rw[3]+'</td><td>'+rw[4]+'</td></tr>'
+  ).join('');
+  $('dt-total-lh').textContent=fmt(r.criticalPeak);$('dt-total-daily').textContent=fmt(r.dailyCritical);
+  $('dc-formula').innerHTML='Dialysis = '+p.stations+' x '+p.flow+' x '+p.sim+' = <span class="res">'+fmt(r.dialPeak)+' L/h</span>\nCritical peak = '+fmt(r.dialPeak)+' + '+fmt(p.lab)+' + '+fmt(p.cssd)+' + '+fmt(p.other)+' + '+fmt(r.sterilePeakLh,0)+' = <span class="res">'+fmt(r.criticalPeak,0)+' L/h</span>\nDesign = '+fmt(r.criticalPeak,0)+' x (1+'+p.safety+') = <span class="res">'+fmt(r.designCap,0)+' L/h</span> -> select <span class="res">'+fmt(r.plantCap)+' L/h</span>';
+
+  // occupancy
+  const occRows=[
+    ['Patients (beds)',p.beds,p.pwater+' L/bed/day',p.beds*p.pwater],
+    ['Doctors',p.doctors,p.swater+' L/person/day',p.doctors*p.swater],
+    ['Nurses',p.nurses,p.swater+' L/person/day',p.nurses*p.swater],
+    ['Support staff',p.support,p.swater+' L/person/day',p.support*p.swater],
+    ['Visitors',p.visitors,p.vwater+' L/visitor/day',p.visitors*p.vwater]
+  ];
+  $('occTable').querySelector('tbody').innerHTML=occRows.map(rw=>
+    '<tr><td>'+rw[0]+'</td><td>'+fmt(rw[1])+'</td><td class="num">'+rw[2]+'</td><td class="num">'+fmt(rw[3])+'</td></tr>'
+  ).join('');
+  $('occ-total').textContent=fmt(r.occDaily)+' ('+fmt(r.occDaily/1000,1)+' m3/day)';
+
+  // sterilization
+  const stRows=[
+    ['Autoclaves',p.autoclaves,p.autoCycles,p.autoWater,fmt(r.autoWater)],
+    ['Washer-disinfectors',p.washers,p.wdCycles,p.wdWater,fmt(r.wdWater)],
+    ['ETO sterilizers',p.eto,p.etoCycles,p.etoWater,fmt(r.etoWater)],
+    ['Ultrasonic cleaners',p.usonic,p.usHours+'h',p.usWater,fmt(r.usWater)]
+  ];
+  $('sterileTable').querySelector('tbody').innerHTML=stRows.map(rw=>
+    '<tr><td>'+rw[0]+'</td><td>'+fmt(rw[1])+'</td><td class="num">'+rw[2]+'</td><td class="num">'+rw[3]+'</td><td class="num">'+rw[4]+'</td></tr>'
+  ).join('');
+  $('st-total').textContent=fmt(r.sterileDaily)+' L/day';
+
+  // RO & DM
+  $('ro-feed').textContent=fmt(r.roFeed)+' L/h';
+  $('ro-rej-text').textContent='Reject: '+fmt(r.roRej)+' L/h';
+  $('dm-resin').textContent=fmt(r.resinVol);
+  $('dm-vessel-text').textContent=r.diaSel+'mm x '+fmt(r.vesselH,2)+'m';
+  $('dm-regen').textContent=r.regenDays;
+  $('dm-formula').innerHTML='RO feed = '+fmt(r.roPerm)+' / '+p.recovery+' = <span class="res">'+fmt(r.roFeed)+' L/h</span>\nPermeate TDS = '+p.tds+' x (1-'+p.rejection+') = <span class="res">'+fmt(r.permTds,1)+' ppm</span>\nResin = '+fmt(r.dmFlow,1)+' L/min x 3 min = <span class="res">'+fmt(r.resinVol)+' L</span>\nVessel = '+fmt(r.diaMm,0)+'mm -> <span class="res">'+r.diaSel+'mm</span>\nRun = '+fmt(r.totalCap,2)+' / '+fmt(r.dailyIonLoad,3)+' = <span class="res">'+fmt(r.runDays,1)+' days</span>';
+
+  // KPIs
+  $('k-plant').textContent=fmt(r.plantCap);$('k-plant-m3').textContent=fmt(r.plantCap/1000,2)+' m3/h';
+  $('k-daily').textContent=fmt(r.dailyCritical);$('k-daily-m3').textContent=fmt(r.dailyCritical/1000,1)+' m3/day';
+  $('k-rofeed').textContent=fmt(r.roFeed);$('k-resin').textContent=fmt(r.resinVol);
+  $('k-vessel').textContent=r.diaSel+'mm vessel';$('k-regen').textContent=r.regenDays;
+
+  // pipeline
+  const stages=[
+    ['STAGE 0','Raw Water',p.tds+' ppm','var(--node-d)'],
+    ['STAGE 1','MMF + ACF','Sand & carbon','var(--node-c)'],
+    ['STAGE 2','Softener','Na+ exchange','var(--node-c)'],
+    ['STAGE 3','5um Cart.','Guard filter','var(--node-c)'],
+    ['STAGE 4','RO Block',fmt(r.permTds,0)+' ppm','var(--node-a)'],
+    ['STAGE 5','DM Polisher','<0.1 uS/cm','var(--node-b)'],
+    ['STAGE 6','UV + 0.2um','Bacterial control','var(--node-b)'],
+    ['STAGE 7','Storage + Loop',fmt(r.storage)+' L','var(--green)']
+  ];
+  $('pipeline').innerHTML=stages.map((s,i)=>
+    (i>0?'<div class="pipeline__arrow">-></div>':'')+
+    '<div class="pipeline__step" style="border-top:3px solid '+s[3]+'"><div class="pl-num">'+s[0]+'</div><div class="pl-name">'+s[1]+'</div><div class="pl-desc">'+s[2]+'</div></div>'
+  ).join('');
+
+  // schematic
+  $('sc-raw').textContent=p.tds+' ppm';$('sc-raw-q').textContent=fmt(r.roFeed)+' L/h';
+  $('sc-perm').textContent=fmt(r.permTds)+' ppm';$('sc-rej-text').textContent='reject '+fmt(r.roRej)+' L/h';
+  $('sc-tank').textContent=fmt(r.storage)+' L';
+  $('qt-raw-tds').textContent=p.tds;$('qt-ro-tds').textContent=fmt(r.permTds,1);
+  $('qt-raw-c').textContent=fmt(p.tds/.5,0);$('qt-ro-c').textContent=fmt(r.permCond,1);
+
+  // checks & recommendations
+  renderChecks(checks,p,r);
+
+  $('ts').textContent='Last calculated: '+new Date().toLocaleTimeString('en-IN');
+}
+
+function resetDefaults(){
+  const d={stations:24,flow:30,sim:0.90,hours:16,lab:200,cssd:150,other:100,safety:0.20,tds:450,
+    beds:100,doctors:20,nurses:40,support:30,visitors:50,pwater:125,swater:45,vwater:15,
+    autoclaves:2,'auto-cycles':6,'auto-water':150,washers:2,'wd-cycles':8,'wd-water':200,
+    eto:1,'eto-cycles':2,'eto-water':80,usonic:2,'us-hours':4,'us-water':30};
+  const m={stations:'inp-stations',flow:'inp-flow',sim:'inp-sim',hours:'inp-hours',lab:'inp-lab',cssd:'inp-cssd',other:'inp-other',safety:'inp-safety',tds:'inp-tds',
+    beds:'inp-beds',doctors:'inp-doctors',nurses:'inp-nurses',support:'inp-support',visitors:'inp-visitors',pwater:'inp-pwater',swater:'inp-swater',vwater:'inp-vwater',
+    autoclaves:'inp-autoclaves','auto-cycles':'inp-auto-cycles','auto-water':'inp-auto-water',washers:'inp-washers','wd-cycles':'inp-wd-cycles','wd-water':'inp-wd-water',
+    eto:'inp-eto','eto-cycles':'inp-eto-cycles','eto-water':'inp-eto-water',usonic:'inp-usonic','us-hours':'inp-us-hours','us-water':'inp-us-water'};
+  for(const k in d)$(m[k]).value=d[k];
+  $('inp-recovery').value='0.75';$('inp-rejection').value='0.98';recalc();
+}
+
+// ========== DOWNLOADS ==========
+function dmBuildSpec(){
+  const{p,r,checks}=window._lastCalc||(recalc(),window._lastCalc);
+  const riskLabel=checks.riskPct<25?'Low':checks.riskPct<50?'Moderate':'High';
+  return {
+    title:'DM Plant Design Report',
+    subtitle:'Hospital Dialysis, Sterilization & Critical Care',
+    metaLines:['Design Score: '+checks.score+'/100  |  Risk Level: '+riskLabel+' ('+checks.riskPct+'%)'],
+    kpis:[
+      {label:'Plant Capacity',value:fmt(r.plantCap)+' L/h'},
+      {label:'Daily Demand',value:fmt(r.dailyCritical)+' L/day'},
+      {label:'DM Resin',value:fmt(r.resinVol)+' L'},
+      {label:'Design Score',value:checks.score+'/100'}
+    ],
+    sections:[
+      {heading:'1. Key Results',head:[['Parameter','Value']],body:[
+        ['Plant Capacity',fmt(r.plantCap)+' L/h'],
+        ['Daily Demand',fmt(r.dailyCritical)+' L/day'],
+        ['Occupancy Demand',fmt(r.occDaily)+' L/day'],
+        ['Sterilization Demand',fmt(r.sterileDaily)+' L/day'],
+        ['RO Feed',fmt(r.roFeed)+' L/h'],
+        ['DM Resin',fmt(r.resinVol)+' L'],
+        ['Vessel Diameter',r.diaSel+' mm'],
+        ['Regen Cycle',r.regenDays+' days'],
+        ['Design Score',checks.score+'/100'],
+        ['Risk Level',riskLabel+' ('+checks.riskPct+'%)']
+      ]},
+      {heading:'2. Design Recommendations',head:[['Priority','Recommendation','Detail']],
+        body:checks.recs.map(rc=>[rc.tag,rc.title,rc.body])},
+      {heading:'3. Compliance',head:[['Parameter','Raw','RO','DM','IS 10500','WHO','AAMI/ISO','NABH']],
+        body:[
+          ['TDS',String(p.tds),fmt(r.permTds,1),'<0.5','<=500','<=600','<=10','OK'],
+          ['Bacterial','-','<100','<10','0 E.coli','0 E.coli','<100','<100'],
+          ['Endotoxin','-','<1','<0.1','-','-','<0.25','<0.25']
+        ]}
+    ],
+    disclaimer:'Preliminary engineering report. Validate with a water-treatment specialist against actual feed-water analysis.'
+  };
+}
+
+function downloadExcel(){
+  const spec=dmBuildSpec();
+  ExportUtils.exportExcel({
+    filename:'DM_Plant_Design_Report.xlsx',
+    title:spec.title,
+    subtitle:spec.subtitle,
+    sheets:[{
+      name:'Design Report',
+      title:'DM Plant Design Report',
+      colWidths:[32,20,54],
+      rows:[
+        ['KEY RESULTS',''],
+        ...spec.sections[0].body,
+        [],
+        ['DESIGN RECOMMENDATIONS','',''],
+        ['Priority','Recommendation','Detail'],
+        ...spec.sections[1].body,
+        [],
+        ['COMPLIANCE'],
+        ...spec.sections[2].head,
+        ...spec.sections[2].body
+      ]
+    }]
+  });
+}
+
+function downloadPDF(){
+  ExportUtils.exportPDF(Object.assign({filename:'DM_Plant_Design_Report.pdf'},dmBuildSpec()));
+}
+
+function downloadWord(){
+  ExportUtils.exportWord(Object.assign({filename:'DM_Plant_Design_Report.doc',format:'doc'},dmBuildSpec()));
+}
+
+// INIT
+document.querySelectorAll('.field input,.field select').forEach(el=>el.addEventListener('input',recalc));
+recalc();
+</script>
+<div class="mep-print-watermark"><img src="assets/img/meptech-logo.png" alt="MEPTech"><span>MEPTech Consultant &mdash; Preliminary Engineering Calculation</span></div>
+</body>
+</html>

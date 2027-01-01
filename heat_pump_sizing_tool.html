@@ -4,89 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Heat Pump Sizing Tool | Hospital · Hotel · Hostel · School · Airport · Railway · Residential</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css">
-<link rel="stylesheet" href="assets/css/layout.css">
-<link rel="stylesheet" href="assets/css/components.css">
-<link rel="stylesheet" href="assets/css/forms.css">
-<link rel="stylesheet" href="assets/css/tables.css">
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<style>
-:root{
-  --bg:var(--canvas); --panel:var(--surface-card); --panel2:var(--canvas-soft); --ink:var(--ink); --muted:var(--body);
-  --line:var(--hairline); --accent:var(--primary); --accent2:var(--semantic-success); --warn:var(--accent-warning); --bad:var(--semantic-error);
-  --good:var(--semantic-success); --shadow:var(--shadow-card);
+<!-- MEPTech Consultant Design System (Light Theme Only) -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/utilities.css">
+<link rel="stylesheet" href="css/pages/heat_pump_sizing_tool.css">
+
+<script src="assets/vendor/chart.umd.min.js"></script>
+<!-- PWA & Offline Support -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#29599f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      reg.update();
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(function(err) {
+      console.log('SW registration note:', err);
+    });
+  });
+
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);
-  font-family:var(--font-sans);font-size:14px;line-height:1.5}
-.wrap{max-width:1340px;margin:0 auto;padding:20px}
-header.top{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:18px}
-header.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px;color:var(--ink)}
-header.top .sub{color:var(--muted);font-size:13px}
-.tabbar{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-.tabbar button{background:var(--surface-card);color:var(--body);border:1px solid var(--hairline-strong);
-  padding:9px 16px;border-radius:var(--radius-md);cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
-.tabbar button:hover{color:var(--ink);border-color:var(--muted-soft)}
-.tabbar button.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
-@media(max-width:980px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow)}
-.panel h2{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
-.field{margin-bottom:11px}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-.field .row{display:flex;align-items:center;gap:8px}
-.field input,.field select{width:100%;background:var(--canvas-soft);border:1px solid var(--line);color:var(--ink);
-  padding:8px 10px;border-radius:var(--radius-md);font-size:13px;font-family:inherit}
-.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
-.field .unit{color:var(--muted);font-size:11px;white-space:nowrap}
-.hint{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
-.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink);
-  margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line);font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
-@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--surface-card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;text-align:center;box-shadow:var(--shadow-sm)}
-.kpi .v{font-size:24px;font-weight:700;letter-spacing:.3px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.kpi .l{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
-.kpi.heat .v{color:var(--warn)}
-.kpi.cool .v{color:var(--ink)}
-.kpi.dhw .v{color:var(--accent2)}
-.kpi.elec .v{color:var(--accent-preview)}
-.kpi.recommend{grid-column:1/-1;background:var(--canvas-soft);border:1px solid var(--hairline-strong)}
-.kpi.recommend .v{font-size:20px}
-.col2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:980px){.col2{grid-template-columns:1fr}}
-.chartbox{background:var(--surface-card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px;height:330px;position:relative}
-.results-table{width:100%;border-collapse:collapse;font-size:13px}
-.results-table th,.results-table td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
-.results-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
-.results-table td.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.results-table tr.subtotal td{font-weight:700;color:var(--ink)}
-.results-table tr.total td{font-weight:700;background:var(--canvas-soft);font-size:14px}
-.results-table .pos{color:var(--good)}
-.results-table .neg{color:var(--warn)}
-.formula{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;font-size:12px;
-  color:var(--muted);line-height:1.6;max-height:560px;overflow:auto}
-.formula b{color:var(--ink)}
-.formula code{background:var(--surface-strong);padding:1px 5px;border-radius:3px;color:var(--ink);font-size:11.5px}
-.formula .hl{color:var(--warn);font-weight:600}
-.note{font-size:11.5px;color:var(--muted);margin-top:12px;padding:10px;background:var(--accent-warning-bg);
-  border-left:3px solid var(--warn);border-radius:var(--radius-xs);line-height:1.5}
-.copybtn{background:var(--surface-card);color:var(--ink);border:1px solid var(--hairline-strong);padding:7px 14px;
-  border-radius:var(--radius-md);cursor:pointer;font-size:12px;font-weight:600;float:right;transition:all var(--transition-fast)}
-.copybtn:hover{background:var(--surface-strong);border-color:var(--muted-soft)}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-::-webkit-scrollbar-thumb:hover{background:var(--accent)}
-.gauge{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:6px}
-.gauge>div{height:100%;border-radius:4px;transition:width .3s}
-</style>
+</script>
+
+  <script src="assets/js/meptech_logo_data.js"></script>
+  <script src="assets/js/export_utils.js"></script>
 </head>
 <body>
-
-<a href="#main-calculator" class="skip-link">Skip to calculator</a>
 
 <!-- MEPTech Consultant Nav Bar -->
 <nav class="mep-nav">
@@ -105,7 +64,7 @@ header.top .sub{color:var(--muted);font-size:13px}
     </div>
   </div>
 </nav>
-<div style="max-width:1400px;margin:0 auto;padding:8px 24px">
+<div class="container-1400">
 <a href="index.html#tools" class="mep-back">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
   Back to All Tools
@@ -115,7 +74,7 @@ header.top .sub{color:var(--muted);font-size:13px}
 
 <div class="wrap">
 
-<header class="top" id="main-calculator">
+<header class="top">
   <div>
     <h1>⚡ Heat Pump Sizing & kW Calculator</h1>
     <div class="sub">Engineering-grade thermal & electrical sizing · ASHRAE/ISHRAE method · 7 building types</div>
@@ -248,7 +207,7 @@ header.top .sub{color:var(--muted);font-size:13px}
       <div class="kpi dhw"><div class="v" id="k_dhw">—</div><div class="l">DHW Peak kW</div></div>
       <div class="kpi elec"><div class="v" id="k_elec">—</div><div class="l">Electrical Input kW</div></div>
       <div class="kpi recommend">
-        <div class="l" style="margin-bottom:6px">⭐ Recommended Heat Pump Capacity</div>
+        <div class="l p-heat_pump_sizing_tool_html-s1">⭐ Recommended Heat Pump Capacity</div>
         <div class="v" id="k_rec">—</div>
       </div>
     </div>
@@ -263,7 +222,7 @@ header.top .sub{color:var(--muted);font-size:13px}
       </div>
     </div>
 
-    <div class="col2" style="margin-top:18px">
+    <div class="col2 p-heat_pump_sizing_tool_html-s2">
       <div class="panel">
         <h2>Equipment Selection</h2>
         <table class="results-table" id="eqtable"></table>
@@ -623,6 +582,7 @@ function renderChart(r){
         backgroundColor:'#4aa3ff',borderColor:'#4aa3ff'}
     ]
   };
+  if(typeof Chart==='undefined') return;
   if(chart) chart.destroy();
   chart=new Chart(ctx,{type:'bar',data:data,
     options:{responsive:true,maintainAspectRatio:false,
@@ -655,14 +615,20 @@ function copyReport(){
   txt+=`Governing: ${r.sel.governing_mode}\n`;
   txt+=`Thermal capacity: ${fmt(r.sel.thermal_peak,0)} kW (${fmt(r.sel.thermal_peak/3.517,1)} TR)\n`;
   txt+=`Electrical input (peak): ${fmt(r.sel.elec_peak,0)} kW\n`;
-  navigator.clipboard.writeText(txt).then(()=>{alert('Report copied to clipboard ✓');});
+  ExportUtils.copyReport({
+    title:'Heat Pump Sizing Report',
+    text:txt,
+    onSuccess:()=>alert('Report copied to clipboard.'),
+    onError:()=>alert('Could not copy report automatically. Please select and copy manually.')
+  });
 }
 
 /* recalc trigger */
 function recalc(){render();}
 
 /* boot */
-init();
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 </script>
+<div class="mep-print-watermark"><img src="assets/img/meptech-logo.png" alt="MEPTech"><span>MEPTech Consultant &mdash; Preliminary Engineering Calculation</span></div>
 </body>
 </html>

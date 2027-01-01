@@ -1,0 +1,617 @@
+/**
+ * MEPTech Consultant — DM Plant Design Platform Stylesheet
+ * Source of Truth: DESIGN.md (MEPTech Consultant Light Theme)
+ */
+
+/* ==========================================================================
+   1. Platform Layout & Masthead
+   ========================================================================== */
+.platform {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  min-height: 100vh;
+  min-width: 0;
+}
+
+.main-col {
+  padding: var(--spacing-32, 32px) var(--spacing-24, 24px) 80px;
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.masthead {
+  margin-bottom: var(--spacing-28, 28px);
+}
+
+.eyebrow {
+  font-family: var(--font-inter);
+  font-size: var(--text-caption, 11px);
+  font-weight: var(--font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-sienna-brand, #29599f);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--spacing-12, 12px);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-sienna-brand, #29599f);
+}
+
+.masthead h1 {
+  font-family: var(--font-inter);
+  font-size: var(--text-heading, 26px);
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--color-ink, #12294a);
+  margin-bottom: var(--spacing-8, 8px);
+}
+
+.masthead p {
+  font-size: var(--text-body, 15px);
+  color: var(--color-graphite, #52627a);
+  line-height: var(--leading-body, 1.56);
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--spacing-12, 12px);
+}
+
+.tag {
+  font-family: var(--font-inter);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium, 500);
+  padding: 3px 10px;
+  border-radius: var(--radius-tags, 9999px);
+  background-color: var(--color-ash-mist, #f3f6fa);
+  color: var(--color-graphite, #52627a);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+}
+
+.dl-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: var(--spacing-16, 16px);
+  align-items: center;
+}
+
+.dl-btn {
+  font-family: var(--font-inter);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-buttons, 9999px);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-pure-white, #ffffff);
+  color: var(--color-ink, #12294a);
+}
+
+.dl-btn:hover {
+  background-color: var(--color-ash-mist, #f3f6fa);
+}
+
+.dl-pdf:hover  { color: #dc2626; border-color: #dc2626; }
+.dl-xlsx:hover { color: #16a34a; border-color: #16a34a; }
+.dl-docx:hover { color: #2563eb; border-color: #2563eb; }
+
+.dl-label {
+  font-size: 11px;
+  color: var(--color-steel, #6c7d96);
+  margin-left: 6px;
+}
+
+/* ==========================================================================
+   2. KPIs & Sections
+   ========================================================================== */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: var(--spacing-12, 12px);
+  margin: var(--spacing-20, 20px) 0 var(--spacing-32, 32px);
+}
+
+.kpi-card {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-16, 16px);
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-card__value {
+  font-size: var(--text-subheading, 22px);
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink, #12294a);
+}
+
+.kpi-card__unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-steel, #6c7d96);
+  margin-left: 3px;
+}
+
+.kpi-card__label {
+  font-family: var(--font-inter);
+  font-size: var(--text-caption, 11px);
+  font-weight: var(--font-weight-medium, 500);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-steel, #6c7d96);
+  margin-top: var(--spacing-4, 4px);
+}
+
+.kpi-card__hint {
+  font-size: 11px;
+  color: var(--color-sienna-brand, #29599f);
+  margin-top: 2px;
+}
+
+.section {
+  margin: var(--spacing-32, 32px) 0;
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-12, 12px);
+  margin-bottom: var(--spacing-16, 16px);
+  flex-wrap: wrap;
+}
+
+.section__num {
+  font-family: var(--font-inter);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-ink, #12294a);
+  background-color: var(--color-ash-mist, #f3f6fa);
+  border-radius: var(--radius-tags, 9999px);
+  padding: 2px 8px;
+  flex-shrink: 0;
+}
+
+.section__title {
+  font-size: var(--text-body-lg, 18px);
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: -0.3px;
+  color: var(--color-ink, #12294a);
+}
+
+.section__sub {
+  font-size: 12px;
+  color: var(--color-steel, #6c7d96);
+}
+
+/* ==========================================================================
+   3. Form Input Panels & Grids
+   ========================================================================== */
+.input-panel {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-20, 20px);
+  box-shadow: var(--shadow-sm);
+}
+
+.input-panel h3 {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-sienna-brand, #29599f);
+  margin-bottom: var(--spacing-12, 12px);
+  margin-top: var(--spacing-16, 16px);
+}
+
+.input-panel h3:first-child { margin-top: 0; }
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-14, 14px);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-graphite, #52627a);
+}
+
+.field label small {
+  display: block;
+  font-weight: 400;
+  color: var(--color-steel, #6c7d96);
+  font-size: 11px;
+}
+
+.field input, .field select {
+  font-family: var(--font-inter);
+  font-size: 14px;
+  background-color: var(--color-pure-white, #ffffff);
+  color: var(--color-ink, #12294a);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  padding: 8px 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--color-ink, #12294a);
+  box-shadow: 0 0 0 2px rgba(23, 23, 23, 0.08);
+}
+
+.field .range-hint {
+  font-size: 11px;
+  color: var(--color-steel, #6c7d96);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--spacing-16, 16px);
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: var(--font-inter);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-buttons, 9999px);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn--primary {
+  background-color: var(--color-ink, #12294a);
+  color: #fff;
+  border-color: var(--color-ink, #12294a);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-charcoal, #262626);
+}
+
+.btn--ghost {
+  background-color: var(--color-pure-white, #ffffff);
+  color: var(--color-graphite, #52627a);
+}
+
+.btn--ghost:hover {
+  background-color: var(--color-ash-mist, #f3f6fa);
+  color: var(--color-ink, #12294a);
+}
+
+.card {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-16, 16px);
+  box-shadow: var(--shadow-sm);
+}
+
+.card--accent-a { border-left: 3px solid var(--color-sienna-brand, #29599f); }
+.card--accent-b { border-left: 3px solid #0d9488; }
+.card--accent-c { border-left: 3px solid #d97706; }
+.card--accent-d { border-left: 3px solid #dc2626; }
+
+.card__label {
+  font-size: var(--text-caption, 11px);
+  font-weight: var(--font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-steel, #6c7d96);
+  margin-bottom: var(--spacing-6, 6px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card__label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background-color: currentColor; }
+.card__title { font-size: 15px; font-weight: var(--font-weight-semibold, 600); color: var(--color-ink, #12294a); margin-bottom: 4px; }
+.card__body { font-size: 13px; color: var(--color-graphite, #52627a); line-height: 1.5; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--spacing-14, 14px); }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--spacing-14, 14px); }
+
+.table-wrap {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  overflow: hidden;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  background-color: var(--color-ash-mist, #f3f6fa);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-steel, #6c7d96);
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-soft-fog, #dde4ee);
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-soft-fog, #dde4ee);
+  color: var(--color-graphite, #52627a);
+}
+
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tbody tr:nth-child(even) { background-color: var(--color-warm-canvas, #f3f6fa); }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold, 600);
+  padding: 2px 8px;
+  border-radius: var(--radius-tags, 9999px);
+}
+
+.status--ok   { background-color: #ecfdf5; color: #065f46; }
+.status--warn { background-color: #fff7ed; color: #9a3412; }
+.status--crit { background-color: #fef2f2; color: #991b1b; }
+.status--info { background-color: var(--color-highlight-wash, #fdf8f0); color: var(--color-sienna-brand, #29599f); }
+
+/* ==========================================================================
+   4. Pipeline Steps & Process Schematics
+   ========================================================================== */
+.pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding: 6px 0 12px;
+}
+
+.pipeline__step {
+  min-width: 130px;
+  flex: 1;
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pipeline__step .pl-num {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-sienna-brand, #29599f);
+}
+
+.pipeline__step .pl-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink, #12294a);
+  margin: 3px 0;
+}
+
+.pipeline__step .pl-desc {
+  font-size: 11px;
+  color: var(--color-steel, #6c7d96);
+  line-height: 1.35;
+}
+
+.pipeline__arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+  color: var(--color-steel, #6c7d96);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.callout {
+  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  border-radius: 0 var(--radius-inputs, 8px) var(--radius-inputs, 8px) 0;
+  border-left: 3px solid;
+  margin: var(--spacing-12, 12px) 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.callout--info { background-color: var(--color-highlight-wash, #fdf8f0); border-color: var(--color-sienna-brand, #29599f); color: var(--color-graphite, #52627a); }
+.callout--warn { background-color: #fff7ed; border-color: #f97316; color: #9a3412; }
+.callout--crit { background-color: #fef2f2; border-color: #ef4444; color: #991b1b; }
+.callout--ok   { background-color: #ecfdf5; border-color: #16a34a; color: #065f46; }
+
+/* Token mappings for schematic nodes & pipeline indicators */
+.platform {
+  --node-a: #2563eb;
+  --node-b: #7c3aed;
+  --node-c: #059669;
+  --node-d: #d97706;
+  --green: #16a34a;
+  --accent: #29599f;
+  --text: #12294a;
+  --text-dim: #52627a;
+  --surface-2: #ffffff;
+  --border-bright: #e5e5e5;
+}
+
+.schematic {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-cards, 12px);
+  padding: var(--spacing-20, 20px);
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.schematic svg {
+  width: 100%;
+  min-width: 700px;
+  height: auto;
+  display: block;
+}
+
+.schematic .blk {
+  fill: #ffffff;
+  stroke: var(--color-soft-fog, #e5e5e5);
+  stroke-width: 1.5;
+}
+
+.schematic .blk-a { stroke: #2563eb; fill: #eff6ff; }
+.schematic .blk-b { stroke: #7c3aed; fill: #f5f3ff; }
+.schematic .blk-c { stroke: #059669; fill: #ecfdf5; }
+.schematic .blk-d { stroke: #d97706; fill: #fffbeb; }
+
+.schematic .lbl {
+  font-family: var(--font-inter, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-ink, #12294a);
+  text-anchor: middle;
+  letter-spacing: 0.3px;
+}
+
+.schematic .lbl-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  fill: var(--color-graphite, #52627a);
+  text-anchor: middle;
+}
+
+.schematic .val {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  fill: var(--color-sienna-brand, #29599f);
+  text-anchor: middle;
+  font-weight: 600;
+}
+
+.schematic .pipe {
+  fill: none;
+  stroke: var(--color-ink, #12294a);
+  stroke-width: 1.5;
+}
+
+.schematic .pipe-rej {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.schematic .tank {
+  fill: #f8fafc;
+  stroke: #64748b;
+  stroke-width: 1.5;
+}
+
+.schematic .title {
+  font-family: var(--font-inter, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--color-steel, #6c7d96);
+}
+
+/* ==========================================================================
+   5. Design Summary & Engineering Recommendations
+   ========================================================================== */
+.design-summary {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-graphite, #52627a);
+  padding: 16px 18px;
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  border-left: 3px solid var(--color-sienna-brand, #29599f);
+  box-shadow: var(--shadow-sm);
+}
+
+.design-summary p { margin-bottom: 8px; }
+.design-summary p:last-child { margin-bottom: 0; }
+.design-summary .hl { font-weight: 600; color: var(--color-ink, #12294a); }
+
+.recs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.check-card {
+  background-color: var(--color-pure-white, #ffffff);
+  border: 1px solid var(--color-soft-fog, #dde4ee);
+  border-radius: var(--radius-inputs, 8px);
+  padding: 14px;
+  border-left: 3px solid var(--color-sienna-brand, #29599f);
+  box-shadow: var(--shadow-sm);
+}
+
+.check-card--crit { border-left-color: #ef4444; }
+.check-card--warn { border-left-color: #f97316; }
+.check-card--ok   { border-left-color: #16a34a; }
+.check-card--info { border-left-color: var(--color-sienna-brand, #29599f); }
+
+.check-card__head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.check-card__icon { font-size: 11px; font-weight: 700; color: var(--color-steel, #6c7d96); flex-shrink: 0; }
+.check-card__title { font-size: 13px; font-weight: 600; color: var(--color-ink, #12294a); flex: 1; }
+.check-card__tag { font-size: 10px; font-weight: 600; letter-spacing: 0.4px; color: var(--color-steel, #6c7d96); text-transform: uppercase; flex-shrink: 0; }
+.check-card__body { font-size: 12px; color: var(--color-graphite, #52627a); line-height: 1.5; }
+
+footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-soft-fog, #dde4ee);
+  font-size: 11px;
+  color: var(--color-steel, #6c7d96);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .dl-bar, .btn-row, .pipeline__arrow { display: none; }
+  body { background: #fff; }
+  .section { page-break-inside: avoid; }
+}
+
+/* Migrated Page-Specific Inline Styles */
+.p-dm_plant_design_platform_html-s1 { --i: 0; }
+.p-dm_plant_design_platform_html-s2 { --i: 1; }
+.p-dm_plant_design_platform_html-s3 { --i: 2; }
+#k-grade { color: #16a34a; }

@@ -1,159 +1,208 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MEPTech Consultant | MEP Design and Engineering Tools</title>
-  <meta name="description" content="MEPTech Consultant: MEP, water and environmental engineering design and calculation tools.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/layout.css">
-  <link rel="stylesheet" href="assets/css/components.css">
+  <meta name="description"
+    content="MEPTech Consultant: 12 offline-ready MEP, fire fighting, water and environmental engineering design and calculation tools.">
+  <meta name="theme-color" content="#29599f">
+  <link rel="icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/pages/index.css">
 </head>
+
 <body>
 
-<a href="#tools" class="skip-link">Skip to tools</a>
+  <a href="#tools" class="skip-link">Skip to tools</a>
 
-<nav class="mep-nav">
-  <div class="mep-nav-inner">
-    <a href="index.html" class="mep-logo">
-      <img src="assets/img/meptech-logo.png" alt="MEPTech" width="169" height="30" fetchpriority="high">
-    </a>
-    <button class="mep-nav-toggle" aria-label="Toggle navigation menu" onclick="document.body.classList.toggle('mep-menu-open')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-    <div class="mep-nav-links">
-      <a href="#tools">Tools</a>
-      <a href="#expertise">Expertise</a>
-      <a href="#contact">Contact</a>
-    </div>
-  </div>
-</nav>
-
-<section class="hero">
-  <div class="hero-content">
-    <h1>MEP engineering designed to work on site</h1>
-    <p class="subtag">MEPTech Consultant provides mechanical, electrical, plumbing, fire fighting and water engineering for residential, commercial, hospital, hotel and institutional projects across India.</p>
-    <a class="btn btn-primary" href="#tools">Open the design tools</a>
-  </div>
-</section>
-
-<section class="section" id="tools">
-  <div class="section-inner">
-    <div class="section-head">
-      <h2>Engineering calculation tools</h2>
-      <p>Built around IS codes and NBCS 2026. 11 active browser-based calculators — Fire fighting design tool coming soon.</p>
-    </div>
-
-    <h3 class="category-heading">Fire and safety</h3>
-    <div class="tool-grid">
-      <div class="tool-card tool-card--pending" aria-disabled="true" role="article">
-        <div class="tool-title">Fire fighting design</div>
-        <div class="tool-desc">Water storage, fire pumps, wet risers, hydrants and sprinklers.</div>
-        <div class="tool-foot"><span class="tool-tag">Coming Soon</span></div>
+  <nav class="mep-nav">
+    <div class="mep-nav-inner">
+      <a href="index.html" class="mep-logo">
+        <img src="assets/img/meptech-logo.png" alt="MEPTech" width="169" height="30" fetchpriority="high">
+      </a>
+      <button class="mep-nav-toggle" aria-label="Toggle navigation menu"
+        onclick="document.body.classList.toggle('mep-menu-open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <div class="mep-nav-links">
+        <a href="#tools">Tools</a>
+        <a href="#expertise">Expertise</a>
+        <a href="#contact">Contact</a>
       </div>
     </div>
+  </nav>
 
-    <h3 class="category-heading">Plumbing and drainage</h3>
-    <div class="tool-grid">
-      <a class="tool-card" href="nbc_2026_water_demand_calculator.html">
-        <div class="tool-title">Water demand</div>
-        <div class="tool-desc">Building demand by occupancy and fixtures.</div>
-        <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="nbcs_2026_pipe_size_calculator.html">
-        <div class="tool-title">Pipe size</div>
-        <div class="tool-desc">Flow, velocity and pressure loss.</div>
-        <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="nbcs_2026_drainage_calculator.html">
-        <div class="tool-title">Drainage system</div>
-        <div class="tool-desc">DFU-based internal and external drainage.</div>
-        <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="storm_sump_design_tool.html">
-        <div class="tool-title">Storm sump</div>
-        <div class="tool-desc">Basement sump design by the Rational Method.</div>
-        <div class="tool-foot"><span class="tool-tag">IS 16220</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="pump-head-calculator.html">
-        <div class="tool-title">Pump head</div>
-        <div class="tool-desc">Static head, friction losses and pump selection.</div>
-        <div class="tool-foot"><span class="tool-tag">Engineering</span><span class="tool-go">Open →</span></div>
-      </a>
+  <section class="hero">
+    <div class="hero-content">
+      <h1>MEP engineering designed to work on site</h1>
+      <p class="subtag">MEPTech Consultant provides mechanical, electrical, plumbing, fire fighting and water
+        engineering for residential, commercial, hospital, hotel and institutional projects across India.</p>
+      <a class="btn-cta" href="#tools">Open the design tools</a>
     </div>
+  </section>
 
-    <h3 class="category-heading">Water and wastewater treatment</h3>
-    <div class="tool-grid">
-      <a class="tool-card" href="water_treatment_plant_designer.html">
-        <div class="tool-title">Water treatment plant</div>
-        <div class="tool-desc">Intake, filtration, disinfection and sump sizing.</div>
-        <div class="tool-foot"><span class="tool-tag">IS Code</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="water_softener_plant_designer.html">
-        <div class="tool-title">Softener plant</div>
-        <div class="tool-desc">Resin volume, salt and regeneration cycle.</div>
-        <div class="tool-foot"><span class="tool-tag">Engineering</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="ro_plant_sizing_calculator.html">
-        <div class="tool-title">RO plant</div>
-        <div class="tool-desc">Sizing with recovery and flux analysis.</div>
-        <div class="tool-foot"><span class="tool-tag">Public Utility</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="ai_dm_plant_platform.html">
-        <div class="tool-title">DM plant</div>
-        <div class="tool-desc">Resin selection, throughput and regeneration.</div>
-        <div class="tool-foot"><span class="tool-tag">AI-Powered</span><span class="tool-go">Open →</span></div>
-      </a>
-      <a class="tool-card" href="stp_design_calculator.html">
-        <div class="tool-title">STP design</div>
-        <div class="tool-desc">Capacity, MBBR/MBR, aeration and sludge.</div>
-        <div class="tool-foot"><span class="tool-tag">Comprehensive</span><span class="tool-go">Open →</span></div>
-      </a>
+  <section class="section" id="tools">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>12 engineering calculation tools</h2>
+        <p>Built around IS codes and NBCS 2026. They run entirely in your browser — works offline.</p>
+      </div>
+
+      <h3 class="category-heading">Fire and safety</h3>
+      <div class="tool-grid">
+          <a class="tool-card" href="firefighting_calculator.html">
+            <div class="tool-title">Fire fighting design</div>
+            <div class="tool-desc">Water storage, fire pumps, wet risers, hydrants and sprinklers.</div>
+        <div class="tool-foot"><span class="tool-tag">NBC Part IV</span><span class="tool-go">Open &rarr;</span></div>
+        </a>
+      </div>
+
+      <h3 class="category-heading">Plumbing and drainage</h3>
+      <div class="tool-grid">
+          <a class="tool-card" href="NBC2026_Water_Demand_Calculator_v2.html">
+            <div class="tool-title">Water demand</div>
+            <div class="tool-desc">Building demand by occupancy and fixtures (residential &amp; commercial).</div>
+            <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open &rarr;</span></div>
+          </a>
+            <a class="tool-card" href="NBCS_2026_Pipe_Size_Calculator.html">
+              <div class="tool-title">Pipe size</div>
+              <div class="tool-desc">Flow, velocity and pressure loss.</div>
+              <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open &rarr;</span>
+              </div>
+            </a>
+              <a class="tool-card" href="NBCS_2026_Drainage_Calculator.html">
+                <div class="tool-title">Drainage system</div>
+                <div class="tool-desc">DFU-based internal and external drainage.</div>
+                <div class="tool-foot"><span class="tool-tag">NBCS 2026</span><span class="tool-go">Open &rarr;</span>
+                </div>
+              </a>
+                <a class="tool-card" href="Storm_Sump_Design_Tool.html">
+                  <div class="tool-title">Storm sump</div>
+                  <div class="tool-desc">Basement sump design by the Rational Method.</div>
+                  <div class="tool-foot"><span class="tool-tag">IS 16220</span><span class="tool-go">Open &rarr;</span>
+                  </div>
+                </a>
+                <a class="tool-card" href="pump-head-calculator.html">
+                  <div class="tool-title">Pump head</div>
+                  <div class="tool-desc">Static head, friction losses and pump selection.</div>
+                  <div class="tool-foot"><span class="tool-tag">Engineering</span><span class="tool-go">Open
+                      &rarr;</span></div>
+                </a>
+      </div>
+
+      <h3 class="category-heading">Water and wastewater treatment</h3>
+      <div class="tool-grid">
+          <a class="tool-card" href="Water_Treatment_Plant_Designer.html">
+            <div class="tool-title">Water treatment plant</div>
+            <div class="tool-desc">Intake, filtration, disinfection and sump sizing.</div>
+            <div class="tool-foot"><span class="tool-tag">IS Code</span><span class="tool-go">Open &rarr;</span></div>
+          </a>
+            <a class="tool-card" href="Water_Softener_Plant_Designer.html">
+              <div class="tool-title">Softener plant</div>
+              <div class="tool-desc">Resin volume, salt and regeneration cycle.</div>
+              <div class="tool-foot"><span class="tool-tag">Engineering</span><span class="tool-go">Open &rarr;</span>
+              </div>
+            </a>
+              <a class="tool-card" href="RO_Plant_Sizing_Calculator.html">
+                <div class="tool-title">RO plant</div>
+                <div class="tool-desc">Sizing with recovery and flux analysis.</div>
+                <div class="tool-foot"><span class="tool-tag">Public Utility</span><span class="tool-go">Open
+                    &rarr;</span></div>
+              </a>
+                <a class="tool-card" href="DM_Plant_Design_Platform.html">
+                  <div class="tool-title">DM plant</div>
+                  <div class="tool-desc">Resin selection, throughput and regeneration.</div>
+                  <div class="tool-foot"><span class="tool-tag">Engineering</span><span class="tool-go">Open
+                      &rarr;</span></div>
+                </a>
+                  <a class="tool-card" href="STP_Design_Calculator.html">
+                    <div class="tool-title">STP design</div>
+                    <div class="tool-desc">Capacity, MBBR/MBR, aeration and sludge.</div>
+                    <div class="tool-foot"><span class="tool-tag">Comprehensive</span><span class="tool-go">Open
+                        &rarr;</span></div>
+                  </a>
+      </div>
+
+      <h3 class="category-heading">Heating</h3>
+      <div class="tool-grid">
+        <a class="tool-card" href="heat_pump_sizing_tool.html">
+          <div class="tool-title">Heat pump sizing</div>
+          <div class="tool-desc">kW sizing for hotels, hospitals, hostels and homes.</div>
+          <div class="tool-foot"><span class="tool-tag">Multi-Use</span><span class="tool-go">Open &rarr;</span></div>
+        </a>
+      </div>
     </div>
+  </section>
 
-    <h3 class="category-heading">Heating</h3>
-    <div class="tool-grid">
-      <a class="tool-card" href="heat_pump_sizing_tool.html">
-        <div class="tool-title">Heat pump sizing</div>
-        <div class="tool-desc">kW sizing for hotels, hospitals, hostels and homes.</div>
-        <div class="tool-foot"><span class="tool-tag">Multi-Use</span><span class="tool-go">Open →</span></div>
-      </a>
+  <section class="section section-band-alt" id="expertise">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>Our expertise</h2>
+      </div>
+      <div class="expertise-grid">
+        <div class="expertise-item">
+          <h4>Mechanical and HVAC</h4>
+          <p>Air conditioning, ventilation and heat pump systems.</p>
+        </div>
+        <div class="expertise-item">
+          <h4>Electrical</h4>
+          <p>Power distribution, lighting and load planning.</p>
+        </div>
+        <div class="expertise-item">
+          <h4>Plumbing</h4>
+          <p>Water supply, drainage and storm water design.</p>
+        </div>
+        <div class="expertise-item">
+          <h4>Fire fighting</h4>
+          <p>Hydrant, sprinkler and fire pump systems.</p>
+        </div>
+        <div class="expertise-item">
+          <h4>Water treatment</h4>
+          <p>WTP, softener, RO and DM plants.</p>
+        </div>
+        <div class="expertise-item">
+          <h4>Wastewater</h4>
+          <p>Sewage treatment and water reuse.</p>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section section-band-alt" id="expertise">
-  <div class="section-inner">
-    <div class="section-head">
-      <h2>Our expertise</h2>
+  <section class="section" id="contact">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2>Talk to us</h2>
+        <p>For design, consultancy or tool customisation, contact the MEPTech Consultant team. We serve clients across
+          India.</p>
+      </div>
     </div>
-    <div class="expertise-grid">
-      <div class="expertise-item"><h4>Mechanical and HVAC</h4><p>Air conditioning, ventilation and heat pump systems.</p></div>
-      <div class="expertise-item"><h4>Electrical</h4><p>Power distribution, lighting and load planning.</p></div>
-      <div class="expertise-item"><h4>Plumbing</h4><p>Water supply, drainage and storm water design.</p></div>
-      <div class="expertise-item"><h4>Fire fighting</h4><p>Hydrant, sprinkler and fire pump systems.</p></div>
-      <div class="expertise-item"><h4>Water treatment</h4><p>WTP, softener, RO and DM plants.</p></div>
-      <div class="expertise-item"><h4>Wastewater</h4><p>Sewage treatment and water reuse.</p></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>&copy; 2027 <strong>MEPTech Consultant</strong>. Verify all results against the applicable IS and NBC codes
+        before implementation.</p>
     </div>
-  </div>
-</section>
+  </footer>
 
-<section class="section" id="contact">
-  <div class="section-inner">
-    <div class="section-head">
-      <h2>Talk to us</h2>
-      <p>For design, consultancy or tool customisation, contact the MEPTech Consultant team. We serve clients across India.</p>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="footer-inner">
-    <p>&copy; 2027 <strong>MEPTech Consultant</strong>. Verify all results against the applicable IS and NBC codes before implementation.</p>
-  </div>
-</footer>
-
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { });
+      });
+    }
+  </script>
 </body>
+
 </html>

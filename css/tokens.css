@@ -1,0 +1,176 @@
+/**
+ * MEPTech Consultant — Design Tokens (Light Theme Only)
+ * Core Palette: Royal Blue #29599f | Accent Orange #ff7a00 | Deep Navy #12294a | Ice #f3f6fa
+ */
+
+:root {
+  /* Core MEPTech Source Tokens */
+  --b: #29599f;
+  --b-dark: #1f467f;
+  --o: #ff7a00;
+  --o-dark: #e66e00;
+  --d: #12294a;
+  --p: #f3f6fa;
+
+  /* 1. Surfaces (Light Theme Only) */
+  --color-warm-canvas: #ffffff;      /* Page Canvas */
+  --color-pure-white: #ffffff;       /* Elevated Cards, Panels & Modals */
+  --color-ash-mist: #f3f6fa;         /* Ice-Blue Alternate Band, Nested Inputs */
+  --color-soft-fog: #dde4ee;         /* Hairline Borders & Dividers */
+  --color-charcoal-card: #12294a;    /* Dark Navy Feature/Footer Surface */
+
+  /* Surface Aliases */
+  --surface-warm-canvas: #ffffff;
+  --surface-pure-white: #ffffff;
+  --surface-ash-mist: #f3f6fa;
+  --surface-soft-fog: #dde4ee;
+
+  /* 2. Ink & Typography Hierarchy */
+  --color-ink: #12294a;              /* Deep Navy Primary Text & Headings */
+  --color-graphite: #52627a;         /* Secondary Text & Descriptions */
+  --color-steel: #6c7d96;            /* Tertiary Text & Labels */
+  --color-silver: #9aa9be;           /* Muted Placeholders & Disabled */
+
+  /* 3. Brand & Semantic Accents */
+  --color-brand-blue: #29599f;
+  --color-brand-orange: #ff7a00;
+  --color-resolve-green: #16a34a;
+  --color-highlight-wash: #fff3e6;
+  --color-sienna-brand: #29599f;     /* Remapped legacy accent slot -> MEPTech Blue */
+  --color-alert-red: #dc2626;
+
+  /* 4. Typography */
+  --font-inter: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-ui-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-emoji: 'emoji', 'Segoe UI', system-ui, sans-serif;
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-ui-monospace);
+
+  /* Typography Scale */
+  --text-caption: 11px;
+  --leading-caption: 1.4;
+  --text-body: 15px;
+  --leading-body: 1.56;
+  --tracking-body: -0.15px;
+  --text-body-lg: 18px;
+  --leading-body-lg: 1.6;
+  --text-subheading: 22px;
+  --leading-subheading: 1.35;
+  --text-heading: 28px;
+  --leading-heading: 1.25;
+  --tracking-heading: -0.4px;
+  --text-display: 56px;
+  --leading-display: 1.1;
+  --tracking-display: -0.6px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* 5. Spacing Grid (4px base) */
+  --spacing-unit: 4px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+  --spacing-72: 72px;
+  --spacing-80: 80px;
+  --spacing-96: 96px;
+  --spacing-160: 160px;
+
+  --spacing-xxs: var(--spacing-4);
+  --spacing-xs: var(--spacing-8);
+  --spacing-sm: var(--spacing-12);
+  --spacing-base: var(--spacing-16);
+  --spacing-md: var(--spacing-20);
+  --spacing-lg: var(--spacing-24);
+  --spacing-xl: var(--spacing-32);
+  --spacing-xxl: var(--spacing-48);
+  --spacing-section: var(--spacing-64);
+
+  /* 6. Crisp Architectural Radii */
+  --radius-none: 0px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-full: 9999px;
+
+  --radius-tags: 9999px;
+  --radius-cards: 4px;
+  --radius-images: 4px;
+  --radius-inputs: 4px;
+  --radius-avatars: 9999px;
+  --radius-buttons: 0px;
+  --radius-pill: 9999px;
+
+  /* 7. Shadows */
+  --shadow-sm: 0 1px 2px rgba(18, 41, 74, 0.05);
+  --shadow-subtle: 0 1px 3px rgba(18, 41, 74, 0.06);
+  --shadow-subtle-2: 0 1px 2px rgba(18, 41, 74, 0.05);
+  --shadow-subtle-3: 0 0.5px 0 rgba(255, 255, 255, 0.32) inset;
+  --shadow-subtle-4: 0 4px 14px rgba(18, 41, 74, 0.10);
+
+  --shadow-card: var(--shadow-sm);
+  --shadow-soft: var(--shadow-subtle-2);
+  --shadow-elevated: var(--shadow-subtle-4);
+  --shadow-focus: 0 0 0 2px var(--color-brand-blue);
+
+  /* 8. Layout Geometry */
+  --page-max-width: 1200px;
+  --section-gap: 60px;
+  --card-padding: 16px;
+  --element-gap: 8px;
+  --container-max-width: 1200px;
+  --container-wide-max-width: 1200px;
+
+  /* 9. Compatibility Aliases (used across components.css & css/pages/*.css) */
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #f3f6fa;
+  --color-surface-card: #ffffff;
+  --color-surface-strong: #e8eef6;
+  --color-surface-dark: #12294a;
+  --color-surface-dark-elevated: #1b3863;
+  --color-hairline: #dde4ee;
+  --color-hairline-soft: #e9eff7;
+  --color-hairline-strong: #c8d3e3;
+  --color-body: #52627a;
+  --color-body-strong: #12294a;
+  --color-muted: #6c7d96;
+  --color-muted-soft: #9aa9be;
+  --color-primary: #29599f;
+  --color-primary-active: #1f467f;
+  --color-on-primary: #ffffff;
+  --color-text-link: #29599f;
+  --color-text-link-secondary: #1f467f;
+  --color-semantic-success: #16a34a;
+  --color-semantic-error: #dc2626;
+  --color-semantic-error-strong: #b91c1c;
+  --color-accent-warning: #c25e00;
+  --color-success-bg: #ecfdf5;
+  --color-warning-bg: #fff3e6;
+  --color-error-bg: #fef2f2;
+  --color-info-bg: #e8eef6;
+
+  /* Display Size Aliases */
+  --font-size-display-mega: var(--text-display);
+  --font-size-display-xl: 44px;
+  --font-size-display-lg: 36px;
+  --font-size-display-md: var(--text-heading);
+  --font-size-display-sm: var(--text-subheading);
+  --font-size-title-md: var(--text-body-lg);
+  --font-size-title-sm: 16px;
+  --font-size-body-md: var(--text-body);
+  --font-size-body-sm: 14px;
+  --font-size-caption: var(--text-caption);
+  --font-size-caption-upper: 11px;
+  --font-size-code: var(--text-caption);
+  --font-size-button: 14px;
+  --font-size-nav-link: 14px;
+}

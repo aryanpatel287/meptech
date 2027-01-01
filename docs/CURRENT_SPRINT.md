@@ -1,23 +1,18 @@
-# Current Sprint: MEPTech Consultant Rebrand & Modularization
+# Current Sprint: `phe-vandan-main` Migration, MEPTech Rebrand & Unified Exports
 
-**Sprint Objective:** Fully rebrand the portal, shared CSS design system, all 11 engineering calculators, export templates, and context documentation for **MEPTech Consultant**.
+## Status: COMPLETE & VERIFIED (2027-01-01)
 
-## Status: MEPTech Rebrand & Wiring Complete
+- [x] Migrated superior `phe-vandan-main` foundation (all 12 tools incl. `firefighting_calculator.html` and `NBC2026_Water_Demand_Calculator_v2.html`, `assets/vendor/`, `css/` + 13 `css/pages/*.css`, PWA `manifest.webmanifest` / `sw.js` / `assets/icons/`).
+- [x] Replaced `xlsx.full.min.js` with local MIT **`assets/vendor/exceljs.min.js` (v4.4.0)** for native embedded MEPTech PNG logos and styled `.xlsx` workbooks on Netlify & offline.
+- [x] Removed superseded old lowercase HTML duplicates and old `assets/css/`.
+- [x] Re-skinned entire `css/` cascade to **MEPTech Consultant** light-theme-only palette (`#29599f`, `#ff7a00`, `#12294a`, `#f3f6fa`, `#dde4ee`, `#52627a`), logo-only navbar, zero `prefers-color-scheme` dark overrides.
+- [x] Built `assets/js/meptech_logo_data.js` (90 KB) + unified `assets/js/export_utils.js` (one parameterized function per format + MEPTech watermarks/thumbnails) + TDD tests `tests/export_utils.test.js` (8/8 pass).
+- [x] Rebranded & wired all 12 calculators to `ExportUtils`, fixing every audited export bug (incl. `firefighting_calculator.html` injected navbar, `NBCS_2026_Drainage_Calculator.html` `new jsPDF` crash, `AI_DM_Plant_Platform.html` 9-vs-8 row mismatch, `Water_Softener_Plant_Designer.html` dark PDF page, `Water_Treatment_Plant_Designer.html` blank 3rd page + Word wrapper + `cnr_W` typo, `STP_Design_Calculator.html` popup PDF & CSV-as-Excel upgrade, `pump-head-calculator.html` zero-flow `NaN`, `heat_pump_sizing_tool.html` clipboard fallback, `RO` print watermark).
+- [x] Documented all 12 tools in `docs/fixes/<tool>.md` + `docs/fixes/README.md`.
+- [x] Renamed `AI_DM_Plant_Platform.*` → `DM_Plant_Design_Platform.*` (HTML, page CSS, fix report), removed the fake AI Design Assistant sidebar and all AI wording across UI & exports, updated `sw.js` (`meptech-tools-v1.1`).
+- [x] Updated `sw.js` (`meptech-tools-v1.1`) and verified 100% 1:1 asset match on disk.
 
-### Completed Milestones
-- [x] **Legacy Archive Preserved:** Old Atomep portal renamed by user to `index-atomep.html` and kept untouched (verified by SHA-256).
-- [x] **Brand Asset Extraction:** Extracted 800×142 PNG logo from `index meptech.html` to `assets/img/meptech-logo.png` (67,437 bytes) replacing 89 KB inline base64.
-- [x] **Centralized MEPTech CSS Design System:**
-  - Updated `assets/css/tokens.css` with MEPTech palette (`#29599f`, `#ff7a00`, `#12294a`, `#f3f6fa`, `#dde4ee`, `#52627a`), crisp architectural radii, semantic tint helpers, and deep-navy dark mode overrides.
-  - Updated `assets/css/layout.css` (renamed `.aet-*` → `.mep-*`, fixed dark-mode selector scoping with `:root:not([data-theme="light"])`, added MEPTech blue hero with `10px` orange bottom rule, orange `h2` left bars, navy footer).
-  - Updated `assets/css/components.css`, `forms.css`, and `tables.css` (orange primary CTAs, 4px blue→orange tool cards, `.tool-card--pending`, `.expertise-grid`, blue active tabs and focus rings).
-- [x] **Active Portal Cutover (`index.html`):** Replaced `index meptech.html` with clean shared-CSS `index.html`, wired all 11 existing calculators with `.html` extensions (fixed `nbc2026_water_demand_calculator_v2` → `nbc_2026_water_demand_calculator.html`), kept `Fire fighting design` as a disabled `Coming Soon` placeholder.
-- [x] **All 11 Calculator HTML Files Rebranded & Reverse-Wired:** Replaced Atomep Enteam nav bars and SVGs with `MEPTech Consultant` nav + `assets/img/meptech-logo.png` + `.mep-*` classes, fixed `#about` → `#expertise`, updated back links to `index.html#tools`, added missing `aria-label` on 3 mobile nav toggles.
-- [x] **Page & Export Color Harmonization:** Fixed `#0a1118` contrast bug in `water_softener_plant_designer.html`, aligned export button blues in `ai_dm_plant_platform.html` and `pump-head-calculator.html`, and updated Word/PDF export template palettes across 7 tool files (zero calculation formula changes).
-- [x] **Context Docs Synced:** Updated `docs/DESIGN.md`, `docs/REPO_CONTEXT.md`, `docs/CURRENT_SPRINT.md`, and `docs/ai/*.md`.
-
-### Next Backlog
-- [ ] Build `firefighting_calculator.html` (currently disabled `Coming Soon` placeholder on `index.html`).
-- [ ] Add Light/Dark theme toggle button in `.mep-nav` with `localStorage` persistence.
-- [ ] Decouple remaining calculation engines (`water_demand_engine.js`, `drainage_engine.js`, `pump_head_engine.js`, `storm_sump_engine.js`).
-- [ ] Manual visual review in browser (`file:///` offline + mobile 375px + dark mode).
+## Next Backlog
+- Replace placeholder `assets/icons/icon-192.png` / `icon-512.png` and `favicon.ico` with MEPTech branded icons.
+- Deploy to Netlify and run live browser smoke test of downloaded `.pdf`, `.xlsx`, `.doc`/`.docx`, `.csv`, `.json`, `.png` files.
+- Wire `assets/js/engines/pipe_sizing_engine.js` into `NBCS_2026_Pipe_Size_Calculator.html` (if desired) and decouple remaining math engines.
