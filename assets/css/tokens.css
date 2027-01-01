@@ -1,0 +1,159 @@
+/* ==========================================================================
+   Design Tokens — MEPTech Consultant (sourced from index meptech.html)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Core MEPTech Consultant Source Tokens */
+  --b: #29599f;       /* Brand Primary Blue */
+  --b-dark: #1f467f;  /* Hover / Active Blue */
+  --o: #ff7a00;       /* Brand Accent Orange */
+  --o-dark: #e66e00;  /* Hover / Active Orange */
+  --d: #12294a;       /* Deep Navy Ink & Footer */
+  --p: #f3f6fa;       /* Soft Ice-Blue Alternate Band */
+
+  /* Brand Voltage & Action Colors */
+  --primary: var(--o);
+  --primary-active: var(--o-dark);
+  --on-primary: var(--d);
+  --brand-blue: var(--b);
+  --brand-blue-active: var(--b-dark);
+  --on-brand-blue: #ffffff;
+  --text-link: #29599f;
+  --text-link-secondary: #1f467f;
+  --accent-link-bright: #4b83d1;
+
+  /* Ink & Typography Colors */
+  --ink: var(--d);
+  --body: #52627a;
+  --body-strong: var(--d);
+  --muted: #6c7d96;
+  --muted-soft: #b8c4d4;
+
+  /* Surfaces & Canvas */
+  --canvas: #ffffff;
+  --canvas-soft: var(--p);
+  --surface-card: #ffffff;
+  --surface-strong: #e8eef6;
+  --surface-dark: var(--d);
+  --surface-dark-elevated: #1b3863;
+  --on-dark: #ffffff;
+  --on-dark-soft: #c5d1e3;
+
+  /* Component-Specific Surface Tokens */
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --hero-bg: var(--b);
+  --hero-ink: #ffffff;
+  --hero-border: var(--o);
+  --hero-stat-bg: rgba(255, 255, 255, 0.12);
+  --hero-stat-border: rgba(255, 255, 255, 0.25);
+
+  /* Hairlines & Borders */
+  --hairline: #dde4ee;
+  --hairline-soft: #e9eff7;
+  --hairline-strong: #c8d3e3;
+
+  /* Logo Plate */
+  --logo-plate-bg: #ffffff;
+  --logo-plate-border: var(--hairline);
+  --logo-plate-shadow: 0 2px 8px rgba(18, 41, 74, 0.08);
+
+  /* Semantics (high-contrast for engineering pass/fail checks) */
+  --semantic-success: #16a34a;
+  --semantic-success-bg: #dcfce7;
+  --semantic-error: #dc2626;
+  --semantic-error-bg: #fee2e2;
+  --accent-warning: #c25e00;
+  --accent-warning-bg: #fff3e6;
+  --accent-preview: #6b46c1;
+
+  /* Semantic Tint & Border Helpers */
+  --info-bg: rgba(41, 89, 159, 0.08);
+  --info-border: rgba(41, 89, 159, 0.24);
+  --success-border: rgba(22, 163, 74, 0.25);
+  --error-border: rgba(220, 38, 38, 0.25);
+  --warning-border: rgba(194, 94, 0, 0.25);
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  /* Radius Scale — Crisp Architectural MEPTech Geometry */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-pill: 9999px;
+
+  /* Spacing Scale (4px base) */
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-base: 16px;
+  --spacing-md: 20px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+  --spacing-section: 60px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(18, 41, 74, 0.05);
+  --shadow-card: 0 2px 6px rgba(18, 41, 74, 0.06);
+  --shadow-hover: 0 6px 16px rgba(18, 41, 74, 0.10);
+  --shadow-elevated: 0 10px 28px rgba(18, 41, 74, 0.14);
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+}
+
+/* Opt-In Dark Theme Overrides (default is ALWAYS crisp light MEPTech theme) */
+:root[data-theme="dark"] {
+  --canvas: #0b192e;
+  --canvas-soft: #10233e;
+  --surface-card: #12294a;
+  --surface-strong: #1b3863;
+  --surface-dark: #071222;
+  --surface-dark-elevated: #10233e;
+  --nav-bg: rgba(11, 25, 46, 0.94);
+  --hero-bg: #163869;
+  --hero-stat-bg: rgba(255, 255, 255, 0.08);
+  --hero-stat-border: rgba(255, 255, 255, 0.18);
+  --ink: #f1f5f9;
+  --body: #b8c7dc;
+  --body-strong: #ffffff;
+  --muted: #8fa3bf;
+  --muted-soft: #4e6688;
+  --hairline: #213a5e;
+  --hairline-soft: #192f4f;
+  --hairline-strong: #2d4c79;
+  --primary: #ff7a00;
+  --primary-active: #ff922b;
+  --on-primary: #0b192e;
+  --brand-blue: #4b83d1;
+  --brand-blue-active: #6296e0;
+  --text-link: #6ea8fe;
+  --text-link-secondary: #93c5fd;
+  --accent-link-bright: #6ea8fe;
+  --logo-plate-bg: #ffffff;
+  --logo-plate-border: rgba(255, 255, 255, 0.22);
+  --logo-plate-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --semantic-success: #34d399;
+  --semantic-success-bg: rgba(52, 211, 153, 0.15);
+  --semantic-error: #f87171;
+  --semantic-error-bg: rgba(248, 113, 113, 0.15);
+  --accent-warning: #fbbf24;
+  --accent-warning-bg: rgba(251, 191, 36, 0.15);
+  --info-bg: rgba(75, 131, 209, 0.16);
+  --info-border: rgba(110, 168, 254, 0.30);
+  --success-border: rgba(52, 211, 153, 0.30);
+  --error-border: rgba(248, 113, 113, 0.30);
+  --warning-border: rgba(251, 191, 36, 0.30);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
